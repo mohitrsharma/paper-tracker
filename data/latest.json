@@ -1,261 +1,273 @@
 {
-  "generated": "2026-11-19",
-  "window": "Papers published since 5 Oct 2026 (four strong items kept from yesterday)",
-  "note": "Summaries are written by Claude from each paper's abstract. Items marked 'title only' had no abstract available — open the paper before relying on them.",
-  "items": [
-    {
-      "title": "Consistent interfacial flow numerics - Part II: The momentum convection term",
-      "authors": "J. Roenby",
-      "venue": "arXiv 2611.24866",
-      "date": "2026-11",
-      "url": "https://arxiv.org/abs/2611.24866",
-      "tags": [
-        "VOF / PLIC",
-        "Density jump",
-        "Momentum consistency"
-      ],
-      "relevance": 5,
-      "hasAbstract": false,
-      "summary": {
-        "problem": "Title only — abstract not available.",
-        "method": "From the title: a study of how to discretize the momentum convection term so it stays consistent with the VOF interface transport (22 pages; code released).",
-        "result": "Open the paper to see results."
-      },
-      "why": "This is your proposal's second requirement, conservative transport across density jumps, from the isoAdvector/plicRDF author. Compare its mass–momentum consistency fix with how your solver advects momentum next to the air film at a 1000:1 density ratio."
-    },
-    {
-      "title": "Consistent interfacial flow numerics - Part I: The gravity force term",
-      "authors": "J. Roenby, K. Missios, K. Møller et al.",
-      "venue": "arXiv 2611.24841",
-      "date": "2026-11",
-      "url": "https://arxiv.org/abs/2611.24841",
-      "tags": [
-        "VOF / PLIC",
-        "Spurious currents",
-        "OpenFOAM"
-      ],
-      "relevance": 5,
-      "hasAbstract": false,
-      "summary": {
-        "problem": "Title only — abstract not available.",
-        "method": "From the title: how the gravity body-force term should be discretized consistently with the interface and pressure so it does not create spurious velocities (code released).",
-        "result": "Open the paper to see results."
-      },
-      "why": "Gravity/pressure imbalance at a density jump is a classic source of parasitic currents in water-entry runs; useful for your spurious-current section and for OpenFOAM validation choices."
-    },
-    {
-      "title": "Solver-consistent learned curvature for algebraic volume-of-fluid simulations of rising bubbles: symmetry-preserving networks, closed-loop data aggregation and a posteriori benchmarks",
-      "authors": "P. Tayerani, M. Mousavi",
-      "venue": "arXiv 2611.20175",
-      "date": "2026-11",
-      "url": "https://arxiv.org/abs/2611.20175",
-      "tags": [
-        "ML for interfaces",
-        "Curvature",
-        "VOF"
-      ],
-      "relevance": 5,
-      "hasAbstract": false,
-      "summary": {
-        "problem": "Title only — abstract not available.",
-        "method": "From the title: a neural-network curvature estimator for algebraic VOF that respects symmetries and is trained in closed loop with the solver, then tested a posteriori on rising bubbles.",
-        "result": "Open the paper to see results."
-      },
-      "why": "The closest new relative of PLIC-Net: the 'closed-loop data aggregation' idea (training on states the coupled solver actually produces) is a direct answer to the a-priori vs a-posteriori gap you will face when PLIC-Net runs inside a full simulation."
-    },
-    {
-      "authors": "Authors not listed in the journal feed",
-      "date": "2026-11-10",
-      "hasAbstract": true,
-      "relevance": 5,
-      "summary": {
-        "method": "The authors keep the sign in a modified formulation and test both versions in volume-of-fluid simulations of droplet impact and bubble coalescence.",
-        "problem": "The common Kistler dynamic contact-angle implementation uses the magnitude of the capillary number, so it loses the sign that distinguishes advancing from receding contact lines.",
-        "result": "The magnitude-based model mispredicts droplet recoil and suppresses bubble detachment, while the corrected model captures both."
-      },
-      "tags": [
-        "Contact line",
-        "VOF"
-      ],
-      "title": "Correcting a capillary-number sign pitfall in Kistler dynamic contact-angle modeling",
-      "url": "https://doi.org/10.1063/5.0360838",
-      "venue": "Physics of Fluids",
-      "why": "Directly relevant to the contact angle on a moving solid in your proposal: during water entry the contact line on the sphere both advances and recedes, so check whether your Kistler/Cox–Voinov implementation keeps the sign of Ca."
-    },
-    {
-      "authors": "H. Wu, H. Qi, Y. Zhang et al.",
-      "date": "2026-11-03",
-      "hasAbstract": true,
-      "relevance": 5,
-      "summary": {
-        "method": "Water-entry experiments over a range of cylinder temperatures, entry speeds and diameters, with cavity shapes reconstructed from high-speed images using a Logvinovich-type model.",
-        "problem": "How does heating a cylinder change the air cavity it opens when it enters water at high speed?",
-        "result": "A hotter cylinder generally made the cavity grow longer along its axis and delayed pinch-off, while maximum cavity diameter and pinch-off depth changed little (the abstract gives no numbers)."
-      },
-      "tags": [
-        "Water entry",
-        "Cavity"
-      ],
-      "title": "Experimental study of thermally induced cavity evolution and periodic layered cavities during water entry of heated cylinders",
-      "url": "https://doi.org/10.1063/5.0349968",
-      "venue": "Physics of Fluids 38(11), 117407",
-      "why": "Heating changes the gas layer and effective wetting at the moving solid, so this is a fresh experimental data set for your proposal's 'contact angle on a moving solid' and 'sub-cell gas layer' requirements, and a possible validation target for the air film in your solver."
-    },
-    {
-      "authors": "K. Suresh",
-      "date": "2026-11-02",
-      "hasAbstract": true,
-      "relevance": 5,
-      "summary": {
-        "method": "The closed-form inverse square root of the homogeneous operator is folded into the finite element factors so the preconditioned operator has subnormalization one, and QSVT block-encodes its inverse.",
-        "problem": "Quantum linear solvers slow down under mesh refinement because the finite element stiffness matrix of a two-phase conduction problem has a condition number that grows quadratically with elements per side.",
-        "result": "On three periodic cells with up to 10^6 unknowns the condition number stayed mesh-independent, and Qiskit state-vector runs on 4×4 and 8×8 meshes matched the classical solution within the polynomial tolerance."
-      },
-      "tags": [
-        "Quantum solvers",
-        "Conditioning",
-        "Two-phase"
-      ],
-      "title": "A Preconditioned Quantum Linear Solver for Periodic Two-Phase Heat Conduction with Mesh-Independent Condition Number",
-      "url": "https://arxiv.org/abs/2610.41690",
-      "venue": "arXiv preprint",
-      "why": "This is the exact obstacle in your quantum pressure solver study and Poisson condition-number note: a two-phase coefficient jump plus mesh refinement drives kappa up. Check whether the homogeneous-operator preconditioning idea survives a 1000:1 density ratio in the variable-density pressure Poisson equation."
-    },
-    {
-      "authors": "Authors not retrieved — see paper",
-      "date": "2026-11",
-      "hasAbstract": false,
-      "relevance": 5,
-      "summary": {
-        "method": "From the title: a quadratic (curved) interface reconstruction for VOF, paired with a geometric way to extend velocity off the interface.",
-        "problem": "Title only — abstract not available.",
-        "result": "Open the paper to see results."
-      },
-      "tags": [
-        "VOF / PLIC",
-        "Curvature"
-      ],
-      "title": "Parametrised-Quadratic Interface Reconstruction and Geometric Velocity Extension in the Volume-of-Fluid Framework",
-      "url": "https://arxiv.org/abs/2611.20802",
-      "venue": "arXiv 2611.20802",
-      "why": "A direct step beyond PLIC: worth comparing against PLIC-Net and your curvature / spurious-current tests, since curved reconstruction is the usual answer to PLIC's curvature error."
-    },
-    {
-      "title": "Stokes flow in a wedge with a moving contact point: well-posedness with a fixed contact angle and Navier slip",
-      "authors": "M. V. Gnann, H. Knüpfer, K. M. Lam et al.",
-      "venue": "arXiv 2611.22008",
-      "date": "2026-11",
-      "url": "https://arxiv.org/abs/2611.22008",
-      "tags": [
-        "Contact line",
-        "Navier slip",
-        "Theory"
-      ],
-      "relevance": 4,
-      "hasAbstract": false,
-      "summary": {
-        "problem": "Title only — abstract not available.",
-        "method": "From the title: a mathematical proof that Stokes flow near a moving contact point is well-posed when the contact angle is fixed and the wall has Navier slip (172 pages).",
-        "result": "Open the paper to see results."
-      },
-      "why": "Gives rigorous backing for the slip-regularized contact line your review discusses under Cox–Voinov and mesh dependence; a good citation when you justify a Navier-slip condition on the moving solid."
-    },
-    {
-      "title": "A curvature-corrected port-Hamiltonian reduced-order model for dissipative sloshing with contact-line hysteresis in low-gravity tanks",
-      "authors": "G. Cassoni, F. Gennari, J. Serafini et al.",
-      "venue": "arXiv 2611.24736",
-      "date": "2026-11",
-      "url": "https://arxiv.org/abs/2611.24736",
-      "tags": [
-        "Contact line",
-        "Hysteresis",
-        "Reduced-order model"
-      ],
-      "relevance": 4,
-      "hasAbstract": false,
-      "summary": {
-        "problem": "Title only — abstract not available.",
-        "method": "From the title: a reduced-order sloshing model that includes contact-line hysteresis and a curvature correction, for tanks in low gravity.",
-        "result": "Open the paper to see results."
-      },
-      "why": "A compact way to represent pinning and hysteresis energy loss; worth a look for the hysteresis part of your contact-line section and as a contrast to full CFD treatments."
-    },
-    {
-      "title": "Wake-Powered Spreading of Encapsulated Drops Impacting Under Liquid",
-      "authors": "T.-Y. Zhang, S. K. Mitra",
-      "venue": "arXiv 2611.20340",
-      "date": "2026-11-17",
-      "url": "https://arxiv.org/abs/2611.20340",
-      "tags": [
-        "Droplet impact",
-        "Wetting"
-      ],
-      "relevance": 3,
-      "hasAbstract": true,
-      "summary": {
-        "problem": "Drop-spreading models assume the drop's own kinetic energy drives spreading, which fails when the wall sits under another liquid.",
-        "method": "Millimetric oil drops, bare or coated with a thin silicone-oil shell, were dropped onto a glass wall under water and analysed with a two-stage energy balance.",
-        "result": "The drops spread to more than twice their diameter, and over 90% of the spreading energy came from the wake rather than the drop itself."
-      },
-      "why": "A clean example of the surrounding fluid (not the impactor) controlling wetting during impact, which parallels how the air layer shapes the contact line on a body entering water."
-    },
-    {
-      "title": "PANDA-D: Interface-free determination of two dynamic contact angles from molecular-density and center-of-mass profiles",
-      "authors": "G. K. Vandyshev, G. S. Gorkaev, N. D. Kondratyuk",
-      "venue": "arXiv 2610.21996",
-      "date": "2026-10",
-      "url": "https://arxiv.org/abs/2610.21996",
-      "tags": [
-        "Dynamic contact angle",
-        "Molecular dynamics"
-      ],
-      "relevance": 3,
-      "hasAbstract": true,
-      "summary": {
-        "problem": "Measuring contact angles in molecular dynamics depends on arbitrary density thresholds, and a density profile alone cannot tell which meniscus is advancing and which is receding.",
-        "method": "The density profile and layer-by-layer centre-of-mass displacement are fitted together with a circular-meniscus model, giving both angles without extracting an interface.",
-        "result": "On synthetic cases with known angles the error was 0.29° RMS, and estimates agreed with independent circle fits to 0.84° RMS over 167 angles."
-      },
-      "why": "Advancing-vs-receding separation is exactly the issue on a moving solid; a source of microscale dynamic-angle data for calibrating the contact-angle rule in your proposal."
-    },
-    {
-      "title": "Probabilistic Simulation of Gas-Liquid Interfaces with Coupled Flow Matching on Spherical Harmonics",
-      "authors": "K. Bennema ten Brinke, R. Ramesh, D. Orij et al.",
-      "venue": "arXiv 2610.16327",
-      "date": "2026-10",
-      "url": "https://arxiv.org/abs/2610.16327",
-      "tags": [
-        "ML for interfaces",
-        "Bubbles",
-        "Generative models"
-      ],
-      "relevance": 3,
-      "hasAbstract": true,
-      "summary": {
-        "problem": "High-fidelity simulation of swarms of deformable bubbles is expensive, and the dynamics are nonlinear and chaotic.",
-        "method": "A neural surrogate forecasts bubble paths and interface shapes together in a spherical-harmonic representation, using generative flow matching to predict whole future windows at once.",
-        "result": "It reproduces key flow statistics and runs several orders of magnitude faster than the DNS solver it learns from."
-      },
-      "why": "A different ML route from PLIC-Net: learn compact shape coefficients instead of cell-level reconstruction. Good framing material for the ML part of a job talk."
-    },
-    {
-      "title": "A variational multiscale rotational pressure-correction method for incompressible flows with open boundaries",
-      "authors": "P. Wu, C. Zhu",
-      "venue": "arXiv 2611.22600",
-      "date": "2026-11",
-      "url": "https://arxiv.org/abs/2611.22600",
-      "tags": [
-        "Projection method",
-        "Pressure Poisson"
-      ],
-      "relevance": 3,
-      "hasAbstract": false,
-      "summary": {
-        "problem": "Title only — abstract not available.",
-        "method": "From the title: a rotational pressure-correction (projection) scheme combined with variational multiscale stabilization, aimed at open-boundary flows.",
-        "result": "Open the paper to see results."
-      },
-      "why": "Rotational projection reduces the pressure boundary-layer error; a reference point for the projection-method part of your Poisson note, though it is single-phase."
-    }
-  ]
+ "generated": "2026-11-28",
+ "window": "Papers published since 14 Oct 2026",
+ "note": "Summaries are written by Claude from each paper's abstract. Items marked 'title only' had no abstract available — open the paper before relying on them.",
+ "items": [
+  {
+   "title": "CLAIR: A new PLIC-VOF interface reconstruction method for multiphase flows with contact lines",
+   "authors": "P. Gómez, A. Esteban, C. Zanzi et al.",
+   "venue": "Journal of Computational Physics",
+   "date": "2026-11-01",
+   "url": "https://doi.org/10.1016/j.jcp.2026.115628",
+   "tags": [
+    "VOF/PLIC",
+    "Contact line"
+   ],
+   "relevance": 5,
+   "hasAbstract": true,
+   "summary": {
+    "problem": "PLIC reconstruction is inaccurate in cells that touch a contact line, because the interface orientation there depends on ghost-cell values.",
+    "method": "CLAIR sets the PLIC orientation in contact-line cells using ghost-cell volume fractions, and it can be combined with existing VOF methods.",
+    "result": "It stays robust for contact angles close to 0° and 180°, and it clearly raises the convergence order near contact lines in 2D static and kinematic tests. The abstract gives no figures."
+   },
+   "why": "This bears directly on your three-phase reconstruction and contact-line cases. Compare its ghost-cell treatment with how you impose the contact angle at the solid, and check whether PLIC-Net could learn the same correction."
+  },
+  {
+   "title": "Vapor-film modulated cavity evolution and drag reduction during water entry",
+   "authors": "L. Yang, Z. Xue, D. Bi et al.",
+   "venue": "Physical Review Fluids",
+   "date": "2026-11-24",
+   "url": "https://doi.org/10.1103/62d1-3ckk",
+   "tags": [
+    "Water entry",
+    "Cavity"
+   ],
+   "relevance": 5,
+   "hasAbstract": true,
+   "summary": {
+    "problem": "How the cavity and the vapor film around heated spheres evolve during water entry across boiling regimes, and how drag trades off against heat transfer.",
+    "method": "The authors build a boiling-regime map on Jacob and Weber numbers, fit film thickness with a dimensionless power law, and analyse drag through near-wall velocity and wall shear stress.",
+    "result": "A single power law describes film thickness, with exponents close to theory, and there is a clear trade-off between drag reduction and thermal resistance. The abstract gives no figures."
+   },
+   "why": "A thin gas layer that controls cavity shape is the same physics as the air film in your solver. Its film-thickness scaling could test your rule for sub-cell gas layers."
+  },
+  {
+   "title": "Hydrodynamic impact reduction during water entry via a variable damping system",
+   "authors": "Y. Wang, E. Lin, M. Xie et al.",
+   "venue": "Journal of Fluid Mechanics",
+   "date": "2026-10-16",
+   "url": "https://doi.org/10.1017/jfm.2026.12059",
+   "tags": [
+    "Water entry",
+    "FSI"
+   ],
+   "relevance": 4,
+   "hasAbstract": true,
+   "summary": {
+    "problem": "How to reduce extreme impact loads on bodies entering water, such as spacecraft recovery or aircraft ditching.",
+    "method": "Experiments and theory for an internal damper filled with shear-thinning or shear-thickening non-Newtonian fluid.",
+    "result": "The peak transmitted load drops by up to 89.7% compared with a fully rigid body."
+   },
+   "why": "This is a JFM water-entry study where the body's own dynamics change the loads. It is a useful coupled rigid-body case for the FSI part of your review."
+  },
+  {
+   "title": "Fully discrete, fully decoupled, second-order unconditionally energy-stable finite element scheme for the Navier-Stokes-Cahn-Hilliard moving contact line model",
+   "authors": "X. Dong, T. Wang, X. Yang",
+   "venue": "Journal of Computational Physics",
+   "date": "2026-11-12",
+   "url": "https://doi.org/10.1016/j.jcp.2026.115579",
+   "tags": [
+    "Contact line",
+    "Phase field"
+   ],
+   "relevance": 4,
+   "hasAbstract": true,
+   "summary": {
+    "problem": "The aim is a scheme for the Navier–Stokes–Cahn–Hilliard moving-contact-line model that is second-order, linear, fully decoupled and unconditionally energy-stable.",
+    "method": "It combines BDF2 time stepping, conforming finite elements, artificial compressibility, and an SAV/ZEC reformulation with L2 projection.",
+    "result": "The authors prove energy stability and unique solvability. Tests on 2D and 3D droplets confirm second-order time convergence and match benchmarks. The abstract gives no figures."
+   },
+   "why": "This is a phase-field alternative to the VOF contact-angle methods in your review. Its benchmark droplets could serve as cross-method checks for your contact-line cases."
+  },
+  {
+   "title": "History-dependent droplet friction driven by contact-line aging",
+   "authors": "Y. Li, Y. Lee, K. Hayashi et al.",
+   "venue": "PNAS",
+   "date": "2026-11-09",
+   "url": "https://doi.org/10.1073/pnas.2619504123",
+   "tags": [
+    "Contact line",
+    "Hysteresis"
+   ],
+   "relevance": 4,
+   "hasAbstract": true,
+   "summary": {
+    "problem": "Friction models that depend only on velocity cannot explain why droplet friction depends on history.",
+    "method": "Experiments with ionic-liquid droplets on alkylsilane monolayers of tunable density, chain length and temperature, explained with a contact-line aging model.",
+    "result": "History-dependent strengthening fades as the surface becomes more liquid-like, and the aging model captures when low-velocity friction appears. The abstract gives no figures."
+   },
+   "why": "This is new physics on pinning and hysteresis beyond Cox–Voinov. It is worth citing where your review discusses whether a single dynamic contact angle can describe a moving solid."
+  },
+  {
+   "title": "Cahn–Hilliard phase field modelling captures nanoscale contact line dynamics on high-friction surfaces",
+   "authors": "M. Pellegrino, P. Kunchi Kannan, G. Amberg et al.",
+   "venue": "Journal of Fluid Mechanics",
+   "date": "2026-11-24",
+   "url": "https://doi.org/10.1017/jfm.2026.12239",
+   "tags": [
+    "Contact line",
+    "Phase field"
+   ],
+   "relevance": 4,
+   "hasAbstract": false,
+   "summary": {
+    "problem": "Title only — abstract not available.",
+    "method": "From the title: Cahn–Hilliard phase-field modelling of nanoscale contact-line motion on high-friction surfaces.",
+    "result": "Open the paper to see results."
+   },
+   "why": "This comes from Amberg's group (Do-Quang & Amberg is in your core list). It may add contact-line friction to the wettability model you are reviewing."
+  },
+  {
+   "title": "Quantum-Classical Iterative Refinement for the Pressure-Poisson Equation on NISQ Hardware",
+   "authors": "D. Ahn, B. Park, R. S. Myong et al.",
+   "venue": "arXiv",
+   "date": "2026-10-17",
+   "url": "https://doi.org/10.48550/arxiv.2610.24342",
+   "tags": [
+    "Quantum",
+    "Poisson"
+   ],
+   "relevance": 5,
+   "hasAbstract": false,
+   "summary": {
+    "problem": "Title only — abstract not available.",
+    "method": "From the title: A hybrid quantum-classical iterative refinement method for the pressure Poisson equation on noisy current-generation hardware.",
+    "result": "Open the paper to see results."
+   },
+   "why": "This is close to your quantum pressure solver study. Iterative refinement is one way around the precision limits that your condition-number note points to."
+  },
+  {
+   "title": "Convection schemes in VOF-based solvers for high-density-ratio flows",
+   "authors": "M. Sharma, S. M. M. Hasan, M. Raessi",
+   "venue": "Fluids (MDPI)",
+   "date": "2026-11-15",
+   "url": "https://doi.org/10.3390/fluids11110291",
+   "tags": [
+    "VOF/PLIC",
+    "Density ratio"
+   ],
+   "relevance": 5,
+   "hasAbstract": false,
+   "summary": {
+    "problem": "Title only — abstract not available.",
+    "method": "From the title: A comparison of convection schemes in VOF-based solvers for flows with large density ratios.",
+    "result": "Open the paper to see results."
+   },
+   "why": "This looks like your own paper with Dr. Raessi, now indexed in OpenAlex. Check that the listing is correct, and cite it for conservative transport across density jumps."
+  },
+  {
+   "title": "On Reciprocity and Splitting Errors in Direct-Forcing Immersed Boundary Methods",
+   "authors": "F. Capuano",
+   "venue": "Flow, Turbulence and Combustion",
+   "date": "2026-11-03",
+   "url": "https://doi.org/10.1007/s10494-026-00802-7",
+   "tags": [
+    "Immersed boundary",
+    "FSI"
+   ],
+   "relevance": 4,
+   "hasAbstract": true,
+   "summary": {
+    "problem": "Direct-forcing immersed boundary methods have error sources that have not been cleanly separated.",
+    "method": "A semi-discrete framework covers Lagrangian and Eulerian direct forcing and reads classical algorithms as approximate block-LU factorizations of a monolithic system. It is tested on an oscillating-balloon benchmark.",
+    "result": "How much each error source matters depends on the kernel, the time step and the setup, and the experiments confirm the analysis. The abstract gives no figures."
+   },
+   "why": "This gives a clean error analysis for 'solid moving without remeshing'. The block-LU view could help you compare fictitious-domain methods (Pathak & Raessi) with direct forcing in your review."
+  },
+  {
+   "title": "A hybrid front-tracking/immersed-boundary method for fluid-structure interactions of multiphase flows",
+   "authors": "Authors not retrieved",
+   "venue": "Computers & Fluids",
+   "date": "2026-10-14",
+   "url": "https://doi.org/10.1016/j.compfluid.2026.107320",
+   "tags": [
+    "FSI",
+    "Immersed boundary"
+   ],
+   "relevance": 4,
+   "hasAbstract": false,
+   "summary": {
+    "problem": "Title only — abstract not available.",
+    "method": "From the title: A hybrid front-tracking and immersed-boundary method for fluid-structure interaction in multiphase flows.",
+    "result": "Open the paper to see results."
+   },
+   "why": "This sits squarely on your topic of moving solids with two-phase interfaces. Front tracking instead of VOF is a contrasting approach for your review's comparison table."
+  },
+  {
+   "title": "An unconditionally stable explicit Robin-Robin partitioned scheme for fluid-structure interaction",
+   "authors": "S. Guo, P. Lin, Y. Wang",
+   "venue": "Journal of Computational Physics",
+   "date": "2026-10-30",
+   "url": "https://doi.org/10.1016/j.jcp.2026.115545",
+   "tags": [
+    "FSI",
+    "Partitioned coupling"
+   ],
+   "relevance": 3,
+   "hasAbstract": false,
+   "summary": {
+    "problem": "Title only — abstract not available.",
+    "method": "From the title: An explicit partitioned FSI coupling with Robin-Robin interface conditions, claimed to be unconditionally stable.",
+    "result": "Open the paper to see results."
+   },
+   "why": "Robin coupling is a standard fix for added-mass instability. This may help where your review covers light bodies in heavy liquid."
+  },
+  {
+   "title": "A multicolor coupled level set and volume-of-fluid framework for controlled coalescence of drops and bubbles in two-phase flow simulations",
+   "authors": "S. Basak, U. C. Bitencourt, G. B. Deane et al.",
+   "venue": "Journal of Computational Physics",
+   "date": "2026-10-29",
+   "url": "https://doi.org/10.1016/j.jcp.2026.115529",
+   "tags": [
+    "VOF/PLIC",
+    "Level set"
+   ],
+   "relevance": 3,
+   "hasAbstract": false,
+   "summary": {
+    "problem": "Title only — abstract not available.",
+    "method": "From the title: A coupled level-set/VOF method with multiple colour functions that controls when drops and bubbles merge.",
+    "result": "Open the paper to see results."
+   },
+   "why": "Numerical coalescence of thin films is the same problem as your sub-cell gas-layer rule. This may be another way to stop the air film from rupturing too early."
+  },
+  {
+   "title": "Modeling wetting–bouncing transitions of droplet impact on random rough surfaces",
+   "authors": "H. Xia, Y. Gan, W. Ge",
+   "venue": "International Journal of Multiphase Flow",
+   "date": "2026-11-18",
+   "url": "https://doi.org/10.1016/j.ijmultiphaseflow.2026.105994",
+   "tags": [
+    "Droplet",
+    "Wettability"
+   ],
+   "relevance": 3,
+   "hasAbstract": false,
+   "summary": {
+    "problem": "Title only — abstract not available.",
+    "method": "From the title: Modelling when an impacting droplet wets or bounces on randomly rough surfaces.",
+    "result": "Open the paper to see results."
+   },
+   "why": "Wettability decides the impact outcome here, much as it does in your water-entry cases. A preprint (arXiv 2603.09267) may have the full text."
+  },
+  {
+   "title": "A near-contact force closure for interacting fluid interfaces in volume-of-fluid simulations",
+   "authors": "B. Wei, Y. Zhao, Y. Cheng",
+   "venue": "Chemical Engineering Science",
+   "date": "2026-11-02",
+   "url": "https://doi.org/10.1016/j.ces.2026.125508",
+   "tags": [
+    "VOF/PLIC",
+    "Thin film"
+   ],
+   "relevance": 3,
+   "hasAbstract": false,
+   "summary": {
+    "problem": "Title only — abstract not available.",
+    "method": "From the title: A sub-grid force closure for VOF interfaces that come close to each other.",
+    "result": "Open the paper to see results."
+   },
+   "why": "This is another sub-cell rule for thin gaps between interfaces, which you can compare with your approach to the air film between a solid and the free surface."
+  }
+ ]
 }
