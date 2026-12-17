@@ -1,951 +1,569 @@
 {
- "generated": "2026-12-14",
- "window": "Papers published since 30 Oct 2026 (catch-up edition: a week's worth)",
+ "generated": "2026-12-17",
+ "window": "Papers published since 2 Nov 2026",
  "note": "Summaries are written by Claude from each paper's abstract. Items marked 'title only' had no abstract available — open the paper before relying on them.",
  "lesson": {
-  "title": "How should a contact angle change when the contact line moves — and why does the sign of Ca matter?",
-  "paper": "Correcting a capillary-number sign pitfall in Kistler dynamic contact-angle modeling of droplet/bubble recoil …",
-  "url": "https://doi.org/10.1063/5.0360838",
-  "minutes": 45,
+  "title": "Why does a water-repellent sphere drag an air cavity into water, and how can that cut its drag by about 90%?",
+  "paper": "Air cavities as the primary drag-reduction mechanism in a superhydrophobic sphere",
+  "url": "https://doi.org/10.26599/frict.2026.9441287",
+  "minutes": 12,
   "sections": [
    {
     "h": "1 · The story",
     "body": [
-     "A water drop lands on a surface. For a millisecond it spreads into a pancake, its edge racing outward. Then surface tension wins and the drop pulls back, sometimes so hard that it leaves the surface. The edge where liquid, gas and solid meet — the contact line — first advances, then recedes.",
-     "In a VOF code you do not resolve the molecules at that edge. You impose an angle at the wall. If you impose the resting (static) angle all the time, the drop spreads and retracts wrongly, so people use a dynamic contact-angle model that changes the angle with the contact-line speed. Kistler's model is one of the most popular.",
-     "This paper points out a small but serious bug that appears in many implementations: the speed is fed in as a size only, without its sign. The model then cannot tell spreading from retracting. Today you will learn the physics behind dynamic angles, how Kistler's formula works, see the bug in numbers, and connect it to a sphere entering water."
+     "Take two spheres of the same size. One is hydrophilic: water spreads on it. The other is sprayed with a superhydrophobic coating: water beads up and rolls off. Lower both into water in the same way.",
+     "The first goes in clean. The second carries air down with it, in a stable pocket that wraps around the sphere. Nothing about the shape changed. Only the surface chemistry, in a layer far thinner than any grid cell, is different.",
+     "This lesson explains three things: why the water film lets go near the equator, why wettability decides whether it does, and why an air pocket can remove most of the drag and not just a small part of it."
     ]
    },
    {
-    "h": "2 · Background: why a moving contact line is hard",
+    "h": "2 · The background idea",
     "body": [
-     "Background, standard theory. Near the contact line the liquid wedge gets thinner and thinner. If the fluid obeys no-slip on the wall and the line moves at speed U, the velocity must change by U over a distance that shrinks to zero. The shear stress grows like \\( \\mu U / r \\), where r is distance from the line.",
-     "Adding up the viscous dissipation over the wedge gives an integral of \\( 1/r \\), which is a logarithm. Taken down to r = 0 it is infinite. This is the Huh–Scriven paradox: with plain no-slip, a contact line cannot move at all.",
-     "Something must cut off the small scales: slip at the wall, a diffuse interface (phase field), or molecular physics. The cut-off length a enters only inside a logarithm, so the answer is not very sensitive to its exact value — but it never disappears."
+     "Background, ideal-flow theory. Let φ be the angle measured from the front of the sphere. Water stops at the front point, speeds up towards the equator, and slows down again behind it. By Bernoulli, pressure does the opposite: high at the front, lowest at the equator, rising again behind.",
+     "From the front to the equator, pressure falls along the flow and pushes the water forward. This is a favourable gradient. Behind the equator, pressure rises along the flow and pushes the water back. This is an adverse gradient, and it is where a thin film is most likely to stop following the wall.",
+     "So the equator is a natural place for trouble. What happens next depends on how strongly the water holds on to the solid. The energy needed to peel water off a unit area of solid is the Young–Dupré work of adhesion. It is large for a small contact angle and nearly zero as the angle approaches 180°."
     ],
     "math": [
-     "F_{\\mathrm{visc}}\\sim \\mu U\\int_a^{L}\\frac{dr}{r}=\\mu U\\ln\\frac{L}{a}",
-     "\\ln\\frac{1\\ \\mathrm{mm}}{1\\ \\mathrm{nm}}=13.8"
+     "C_p(\\phi)=\\frac{p-p_\\infty}{\\tfrac12\\rho U^2}=1-\\frac94\\sin^2\\phi",
+     "W_a=\\sigma\\,(1+\\cos\\theta)"
     ]
    },
    {
-    "h": "3 · Background: the capillary number and its sign",
+    "h": "3 · The hard part",
     "body": [
-     "Background. The capillary number compares viscous forces with surface tension, using the contact-line speed relative to the wall. For water, \\( \\mu = 10^{-3} \\) Pa·s and \\( \\sigma = 0.072 \\) N/m, so even 1 m/s gives Ca of only about 0.014.",
-     "The convention is that Ca is positive when the liquid advances over dry solid and negative when it recedes. The sign is not a detail: physically, advancing lines show larger angles than static, and receding lines show smaller ones. Any model that loses the sign must give the same correction in both directions."
+     "The contact line is the edge where water, air and solid meet. For no cavity to form, the water film must climb around the sphere and close over the top. The contact line has to keep up with the moving solid. If it cannot, air stays between water and solid.",
+     "Background, Duez et al. (2007). Their water-entry experiments found a critical speed for making a cavity. For hydrophilic spheres in water it is about \\( 0.1\\,\\sigma/\\mu \\approx 7 \\) m/s. For hydrophobic ones it falls quickly, roughly as \\( (\\pi-\\theta)^3 \\), so a very water-repellent sphere makes a cavity even when it moves slowly.",
+     "For a simulation this is difficult. The decision is made at the contact line, which is below the grid size, but the result is a cavity as large as the sphere. In a VOF code, wettability enters only through the interface normal in the wall cell. Use the figure: keep C = 0.5 and move θ from 60° to as close to 152° as the slider allows. The amount of water is the same, but the interface tilts the other way, and so does the direction surface tension pulls."
     ],
     "math": [
-     "\\mathrm{Ca}=\\frac{\\mu\\,U_{cl}}{\\sigma},\\qquad U_{cl}>0\\ \\text{advancing},\\quad U_{cl}<0\\ \\text{receding}"
-    ]
-   },
-   {
-    "h": "4 · Background: Cox–Voinov, the classical law",
-    "body": [
-     "Background. Solving the wedge flow with a slip cut-off gives the Cox–Voinov law: the cube of the angle shifts linearly with Ca, multiplied by the log of the scale ratio from part 2. Because Ca is signed, the angle goes up when advancing and down when receding.",
-     "Worked numbers (checked in Python): \\( \\theta_e = 60^\\circ \\) (1.0472 rad, cube 1.148), Ca = 0.00139 (water at 0.1 m/s), \\( \\ln(L/\\lambda) = 13.8 \\) for 1 mm over 1 nm, so \\( 9\\,\\mathrm{Ca}\\ln(L/\\lambda) = 0.173 \\). Advancing: \\( \\theta = (1.148+0.173)^{1/3} \\) = 62.9°. Receding: \\( (1.148-0.173)^{1/3} \\) = 56.8°.",
-     "Notice how the macroscopic angle depends on the unknown microscopic length λ, but only through a logarithm."
-    ],
-    "math": [
-     "\\theta_d^3=\\theta_e^3+9\\,\\mathrm{Ca}\\,\\ln\\frac{L}{\\lambda}"
-    ]
-   },
-   {
-    "h": "5 · Background: Hoffman's curve and Kistler's model",
-    "body": [
-     "Background. Hoffman (1975) measured dynamic angles in capillary tubes and found that all his data fell on one curve when plotted against Ca plus a shift that depends on the static angle. Kistler (1993) wrote that curve as a formula, \\( f_{\\mathrm{Hoff}} \\).",
-     "To use it you do three steps. First, find the shift: the value \\( x_e \\) such that \\( f_{\\mathrm{Hoff}}(x_e) = \\theta_e \\). Second, add the signed Ca. Third, map back with \\( f_{\\mathrm{Hoff}} \\). At Ca = 0 you get \\( \\theta_e \\) back, as you must.",
-     "The function only takes non-negative arguments (it has a power 0.706). For receding lines \\( x_e + \\mathrm{Ca} \\) shrinks, and if the line recedes fast enough it reaches zero, where the formula gives 0° and beyond which it is undefined. That is one reason codes misbehave at high speed."
-    ],
-    "math": [
-     "f_{\\mathrm{Hoff}}(x)=\\arccos\\left\\{1-2\\tanh\\left[5.16\\left(\\frac{x}{1+1.31x^{0.99}}\\right)^{0.706}\\right]\\right\\}",
-     "\\theta_d=f_{\\mathrm{Hoff}}\\left[\\mathrm{Ca}+f_{\\mathrm{Hoff}}^{-1}(\\theta_e)\\right]"
-    ]
-   },
-   {
-    "h": "6 · The hard part: the sign pitfall",
-    "body": [
-     "In code it is tempting to compute the contact-line speed as a magnitude, for example the norm of the velocity at the wall cell, and plug \\( |\\mathrm{Ca}| \\) into the formula. That avoids the negative argument problem in part 5, but it means every moving line looks like an advancing line.",
-     "So during recoil the model raises the angle when it should lower it. The receding drop then keeps a large angle, which makes it pull back too readily or in the wrong way, and for a bubble on a wall the wrong angle can hold the bubble on instead of letting it detach. This is what the paper reports (from the abstract): the magnitude-based model mispredicts recoil and suppresses bubble detachment.",
-     "A second, practical difficulty: you must decide which velocity is the contact-line velocity in a VOF cell. On a moving solid it must be the liquid velocity relative to the wall, projected along the wall and signed by whether the liquid is moving toward dry or wet solid."
-    ]
-   },
-   {
-    "h": "7 · Worked example",
-    "body": [
-     "Water, \\( \\mu = 10^{-3} \\) Pa·s, \\( \\sigma = 0.072 \\) N/m, \\( \\theta_e = 60^\\circ \\). All numbers below were computed in Python.",
-     "Step 1, the shift: solving \\( f_{\\mathrm{Hoff}}(x_e) = 60^\\circ \\) gives \\( x_e = 0.01444 \\).",
-     "Step 2, slow line, U = 0.01 m/s, |Ca| = 0.000139. Advancing \\( f(x_e + \\mathrm{Ca}) \\) = 60.21°. Receding \\( f(x_e - \\mathrm{Ca}) \\) = 59.79°. With |Ca| both are 60.21° — a small error.",
-     "Step 3, U = 0.1 m/s, |Ca| = 0.00139. Advancing 62.05°, receding 57.82°. The magnitude version gives 62.05° for the receding line: about 4.2° too large.",
-     "Step 4, U = 1 m/s, |Ca| = 0.0139. Advancing 76.69°, receding 18.45°. The magnitude version gives 76.69° for the receding line — wrong by 58°.",
-     "Step 5, the edge of validity: the receding argument \\( x_e - \\mathrm{Ca} \\) reaches zero when \\( U = x_e\\sigma/\\mu = 0.01444 \\times 0.072 / 0.001 = 1.04 \\) m/s. Above that the plain formula has no answer; a robust model must decide what to do there. The paper says its modified form stays robust at high velocities; open it to see how.",
-     "For comparison, \\( \\theta_e = 90^\\circ \\) at 1 m/s gives 98.83° advancing and 78.77° receding."
-    ]
-   },
-   {
-    "h": "8 · How the angle enters a VOF code",
-    "body": [
-     "Background. In PLIC-VOF the wall angle is imposed geometrically: in a cell touching the wall (y = 0), the interface normal is set to \\( \\mathbf{n} = (\\sin\\theta, \\cos\\theta) \\), and the line is placed so that the cell's liquid volume equals the volume fraction C. With a dynamic model, θ is recomputed each step from the signed Ca.",
-     "Play with the figure: set C = 0.2 and slide θ from 57.8° to 62.1° (the receding and advancing values at 0.1 m/s). The line tilts only a little, but on a fine grid over many steps that is the difference between a drop that recoils correctly and one that does not."
-    ],
-    "math": [
-     "\\mathbf{n}=(\\sin\\theta,\\ \\cos\\theta),\\qquad \\text{liquid where } \\mathbf{n}\\cdot\\mathbf{x}<\\alpha,\\ \\ \\text{area}=C"
+     "U^*_{\\mathrm{hydrophilic}}\\approx0.1\\,\\frac{\\sigma}{\\mu},\\qquad U^*_{\\mathrm{hydrophobic}}\\propto\\frac{\\sigma}{\\mu}\\,(\\pi-\\theta)^3"
     ],
     "widget": "plic"
    },
    {
-    "h": "9 · What this paper adds (from the abstract)",
+    "h": "4 · Worked example",
     "body": [
-     "The authors identify the magnitude-for-sign substitution as a common pitfall in Kistler implementations, and explain that it removes the directional dependence needed for receding contact lines.",
-     "They introduce a modified formulation that keeps both advancing and receding dynamics and remains numerically robust even at high velocities.",
-     "In validated VOF simulations of droplet impact and bubble coalescence, the magnitude-based model mispredicts recoil and suppresses bubble detachment, while the modified formulation captures both. The abstract gives no numerical error values."
+     "Example values chosen for this lesson, not taken from the paper: a sphere of diameter D = 20 mm moving at U = 2 m/s in water (ρ = 998 kg/m³, μ = 0.001 Pa·s, σ = 0.072 N/m). All numbers were computed in Python.",
+     "Step 1, the regime. Re = ρUD/μ = 39,920. Inertia is far larger than viscosity.",
+     "Step 2, the pressure. ½ρU² = 1996 Pa. At the equator \\( C_p=-1.25 \\), so the ideal pressure there is 2495 Pa below the far-field value. Behind the equator it must recover, and that is the adverse gradient.",
+     "Step 3, the grip. For θ = 60°, \\( W_a \\) = 0.072 × 1.5 = 108 mJ/m². For θ = 152°, \\( W_a \\) = 0.072 × (1 − 0.883) = 8.4 mJ/m². The coated sphere holds the water about 13 times more weakly.",
+     "Step 4, the critical speed. Going from θ = 120° to 152°, \\( (\\pi-\\theta)^3 \\) shrinks by (28/60)³ = 0.10. The speed needed to make a cavity falls about ten times, by this scaling.",
+     "Step 5, the drag. A normal sphere at this Re has \\( C_D\\approx0.45 \\), a textbook value. The frontal area is 3.14 × 10⁻⁴ m², so F = 0.45 × 1996 × 3.14 × 10⁻⁴ = 0.28 N. A 90% reduction would leave 0.028 N.",
+     "Step 6, what it means for motion. Drag grows as U², so with ten times less drag coefficient the terminal speed rises by √10 = 3.2. For a sphere of density 2500 kg/m³ it would go from 0.94 to 2.96 m/s. This ignores the extra buoyancy of the attached air, which would slow the sphere, and assumes both drag coefficients stay constant."
+    ],
+    "math": [
+     "F_D=\\tfrac12\\rho U^2\\,C_D\\,\\frac{\\pi D^2}{4}"
     ]
    },
    {
-    "h": "10 · Why it matters for you",
+    "h": "5 · What this paper adds (from the abstract)",
     "body": [
-     "Your proposal lists 'a contact angle on a moving solid' as a core requirement. When a sphere enters water, the contact line slides over the sphere: in the frame of the solid it first advances, and later, as the cavity pulls away, parts of it recede. A sign error would bias exactly the wetting-dependent cavity formation that Duez et al. linked to a critical speed.",
-     "Action for tomorrow: in your solver, print Ca at the contact-line cells for the hemisphere or sphere case and check that its sign flips during retraction, and that it is measured relative to the moving wall. If your code uses |u|, this paper is the citation for why to change it."
+     "The authors compared spheres with contact angles up to 152° against hydrophilic ones, using experiments and simulations of vertical immersion. Under identical conditions, only the superhydrophobic sphere formed a cavity.",
+     "Their mechanism joins parts 2 and 3. Low adhesion lets the adverse pressure gradient separate the liquid film. The contact line becomes pinned near the equator, so the film cannot close towards the pole.",
+     "The wall then changes from no-slip water on solid to nearly free-slip water on air. Flow separation and vortex shedding are suppressed, and the maximum drag reduction is about 90% under optimal conditions. The effect grows with Reynolds number as the cavity becomes more streamlined.",
+     "A background point helps here. At this kind of Reynolds number, most of a sphere's drag is pressure drag from its wide wake, and skin friction is only a small part. Slip that only removed friction could not give 90%. The wake itself has to shrink, which fits the abstract's point about a streamlined cavity."
+    ]
+   },
+   {
+    "h": "6 · Why it matters for you",
+    "body": [
+     "This case touches all four requirements in your proposal. The solid moves without remeshing. Momentum crosses a water–air density jump. The air layer near the contact line becomes thinner than a cell. And the contact angle must be imposed on a moving, curved wall.",
+     "It also gives a simple pass-or-fail test. Run the same sphere at the same speed with θ = 60° and θ = 152°. The first should form no cavity and the second should form one. If both do, look at how your solver treats the trapped air film. If neither does, look at how the contact angle is applied.",
+     "When you open the paper, look for three things: how the simulation sets the contact angle, how many cells cover the air layer, and how the drag reduction is defined, including whether the buoyancy of the cavity is separated from drag."
     ]
    }
   ],
   "quiz": [
    {
-    "q": "Why can a contact line not move with plain no-slip?",
-    "a": "The shear rate grows like U/r near the line, so viscous dissipation integrates to μU ln(L/a), which is infinite as a → 0 (Huh–Scriven paradox). Slip, a diffuse interface or molecular physics must cut it off."
+    "q": "Why does the film tend to separate near the equator and not near the front?",
+    "a": "Pressure falls from the front to the equator, which pushes the water along. Behind the equator it rises, which pushes the water back. That adverse gradient is what separates a weakly held film."
    },
    {
-    "q": "What three steps compute the Kistler dynamic angle?",
-    "a": "Find the shift x_e with f_Hoff(x_e) = θ_e; add the signed Ca; take f_Hoff of the sum."
+    "q": "How much weaker is the adhesion of water at θ = 152° than at 60°?",
+    "a": "Use W = σ(1 + cos θ). It is 108 mJ/m² at 60° and 8.4 mJ/m² at 152°, so about 13 times weaker."
    },
    {
-    "q": "Water, θ_e = 60°, receding at 0.1 m/s: what angle with signed Ca, and with |Ca|?",
-    "a": "57.8° with signed Ca; 62.05° with |Ca| (the advancing value), about 4° too high."
+    "q": "Why can wall slip alone not explain a 90% drag reduction on a sphere at Re ≈ 40,000?",
+    "a": "Most of the drag is pressure drag from the wake, not skin friction. Removing friction changes only a small part, so the cavity must also make the wake much smaller."
    },
    {
-    "q": "Above what receding speed does the plain Kistler argument become negative for water at θ_e = 60°?",
-    "a": "U = x_e σ / μ = 0.01444 × 0.072 / 0.001 ≈ 1.04 m/s."
+    "q": "Your solver makes a cavity for both θ = 60° and θ = 152° at 2 m/s. Is that plausible?",
+    "a": "Not for water at this speed. The critical speed for a hydrophilic sphere is about 7 m/s in Duez's experiments, so the 60° case should enter clean. Suspect an air film that the grid cannot drain."
    }
   ],
-  "caveat": "This lesson explains standard ideas in Claude's own words. Anything said about the Azad–Jadidi–Antonini paper itself comes only from its abstract; open the paper for its exact method and numbers."
+  "caveat": "This lesson explains standard ideas in Claude's own words. Anything said about the Wang–Dong–Ji paper itself comes only from its abstract; open the paper for its exact method and numbers."
  },
  "items": [
   {
-   "title": "Correcting a capillary-number sign pitfall in Kistler dynamic contact-angle modeling of droplet/bubble recoil …",
-   "authors": "A. Azad, M. Jadidi, C. Antonini et al.",
+   "title": "Air cavities as the primary drag-reduction mechanism in a superhydrophobic sphere",
+   "authors": "Z. Wang, Q. Dong, G. Ji et al.",
+   "venue": "Friction",
+   "date": "2026-11-17",
+   "url": "https://doi.org/10.26599/frict.2026.9441287",
+   "tags": [
+    "Water entry",
+    "Cavity",
+    "Wettability",
+    "Contact line"
+   ],
+   "relevance": 5,
+   "hasAbstract": true,
+   "summary": {
+    "problem": "How a small-scale instability of the three-phase contact line grows into a large air cavity and drag reduction is not fully understood.",
+    "method": "Experiments and numerical simulations of spray-coated superhydrophobic spheres (contact angle up to 152°) and hydrophilic spheres during vertical immersion, looking at film evolution, flow field, pressure and forces.",
+    "result": "Under identical conditions the hydrophilic sphere forms no cavity; the superhydrophobic one forms a stable cavity that encloses it. The maximum drag reduction is about 90% under optimal conditions, and the effect strengthens with Reynolds number in the range studied."
+   },
+   "concept": {
+    "title": "Pressure around a sphere",
+    "explain": "Background, ideal-flow theory. Pressure is highest at the front of a sphere and falls towards the equator, where the flow is fastest. Behind the equator the pressure rises again, so the near-wall fluid is pushed backwards and can separate there.",
+    "math": "C_p(\\phi)=\\frac{p-p_\\infty}{\\tfrac12\\rho U^2}=1-\\frac94\\sin^2\\phi",
+    "example": "At the front, \\( C_p=1 \\). At the equator, \\( C_p=-1.25 \\). For water at 2 m/s, \\( \\tfrac12\\rho U^2=1996 \\) Pa, so the ideal equator pressure is 2495 Pa below the far-field value."
+   },
+   "why": "This is today's lesson. It is a direct test case for two of your proposal's requirements: a contact angle on a moving solid, and a rule for gas layers thinner than a cell.",
+   "story": "Two spheres of the same shape go down into water in the same way. The one that likes water goes in clean. The one coated to repel water carries a pocket of air that wraps around it. The authors filmed and simulated both to find where the water film lets go of the solid, and why that cuts the drag so strongly.",
+   "keyIdeas": [
+    "Wettability decides the outcome: under identical conditions only the superhydrophobic sphere forms a cavity.",
+    "Low adhesion lets the adverse pressure gradient separate the liquid film, so the contact line is pinned near the equator and the film cannot close towards the pole.",
+    "The wall changes from no-slip water–solid to nearly free-slip air–water, which suppresses flow separation and vortex shedding."
+   ]
+  },
+  {
+   "title": "Transient impact force and spreading dynamics of droplets impacting spherical surfaces",
+   "authors": "M. Ye, T. Wang, Z. Che",
    "venue": "Physics of Fluids",
-   "date": "2026-11-01",
-   "url": "https://doi.org/10.1063/5.0360838",
-   "tags": [
-    "Contact line",
-    "Dynamic contact angle",
-    "VOF / PLIC"
-   ],
-   "relevance": 5,
-   "hasAbstract": true,
-   "story": "A droplet hits a surface, spreads out, then pulls back. During that pull-back the contact line recedes, and the angle it makes with the wall should drop below its resting value. Many codes feed the Kistler dynamic-angle model with the size of the capillary number only, throwing away its sign, so the model thinks the line is always advancing. The authors show what this breaks and give a corrected formula that keeps the sign and stays robust at high speed.",
-   "keyIdeas": [
-    "A common implementation of the Kistler model replaces the signed capillary number by its magnitude, which removes the difference between advancing and receding contact lines.",
-    "The authors propose a modified formulation that keeps both advancing and receding behaviour and remains numerically robust at high contact-line speeds.",
-    "In validated droplet-impact and bubble-coalescence VOF simulations, the magnitude-based model mispredicts recoil and suppresses bubble detachment; the modified one captures both."
-   ],
-   "summary": {
-    "problem": "Using |Ca| instead of the signed Ca in the Kistler dynamic contact-angle model removes the directional dependence needed to predict receding contact lines.",
-    "method": "A modified Kistler formulation that keeps the sign of Ca and stays robust at high velocities, tested in droplet-impact and bubble-coalescence volume-of-fluid simulations.",
-    "result": "The magnitude-based model mispredicts droplet recoil and suppresses bubble detachment; the modified formulation captures both. The abstract gives no numerical values."
-   },
-   "concept": {
-    "title": "The Kistler (Hoffman-function) dynamic contact angle",
-    "explain": "Background, standard model. The dynamic angle is found by shifting the capillary number. You invert the Hoffman function at the static angle to get a 'shift', add the signed contact-line capillary number, and map back. A positive Ca (advancing) raises the angle; a negative Ca (receding) lowers it.",
-    "math": "\\theta_d = f_{\\mathrm{Hoff}}\\!\\left[\\mathrm{Ca} + f_{\\mathrm{Hoff}}^{-1}(\\theta_e)\\right],\\quad f_{\\mathrm{Hoff}}(x)=\\arccos\\!\\left\\{1-2\\tanh\\!\\left[5.16\\left(\\tfrac{x}{1+1.31x^{0.99}}\\right)^{0.706}\\right]\\right\\}",
-    "example": "Water (\\( \\mu=10^{-3} \\) Pa·s, \\( \\sigma=0.072 \\) N/m), \\( \\theta_e=60^\\circ \\), contact line speed 0.1 m/s, so \\( |\\mathrm{Ca}|=0.00139 \\). The shift is \\( f^{-1}_{\\mathrm{Hoff}}(60^\\circ)=0.01444 \\). Advancing: \\( \\theta_d=62.05^\\circ \\). Receding with the sign kept: \\( 57.82^\\circ \\). With |Ca| the receding line wrongly gets \\( 62.05^\\circ \\)."
-   },
-   "why": "This is today's lesson. Your water-entry requirement is 'a contact angle on a moving solid', and recoil and receding lines are exactly what happens on a sphere's surface after impact. Check how your VOF contact-angle routine signs Ca."
-  },
-  {
-   "title": "Cahn–Hilliard phase field modelling captures nanoscale contact line dynamics on high-friction surfaces",
-   "authors": "M. Pellegrino, P. Kunchi Kannan, G. Amberg et al.",
-   "venue": "Journal of Fluid Mechanics",
-   "date": "2026-11-24",
-   "url": "https://doi.org/10.1017/jfm.2026.12239",
-   "tags": [
-    "Contact line",
-    "Phase field"
-   ],
-   "relevance": 5,
-   "hasAbstract": true,
-   "story": "Picture water and hexane sheared between two silica-like walls, a few nanometres apart. Where the water–hexane interface meets a wall, the contact line must move, but on a high-friction surface the fluid barely slips, so the usual slip-based fixes do not work. The authors run molecular dynamics, then build a Cahn–Hilliard–Navier–Stokes model whose parameters come from the molecular data, and ask how many knobs must really be tuned.",
-   "keyIdeas": [
-    "When Navier slip is negligible, hydrodynamic models struggle to regularise the moving contact line, so molecular-scale effects become essential.",
-    "Molecular dynamics of a water/hexane Couette flow over a silica-like wall with controllable wettability is reproduced by a Cahn–Hilliard–Navier–Stokes model with localised slip at the contact line, parametrised from MD and taken in the sharp-interface limit.",
-    "Only one primary physical parameter needs empirical calibration (a protocol is given); after that the model matches MD in interface curvature, steady contact-line displacement and streamlines."
-   ],
-   "summary": {
-    "problem": "On high-friction surfaces Navier slip is negligible, so continuum models cannot easily regularise contact-line motion.",
-    "method": "MD of water/hexane biphasic Couette flow on a silica-like surface, compared with a Cahn–Hilliard–Navier–Stokes model with localised contact-line slip, parametrised from MD in the sharp-interface limit.",
-    "result": "A single primary parameter needs calibration against MD; with it, quantitative agreement on curvature, contact-line displacement and streamlines. Other parameters fixed by independent constraints. No numbers in the abstract."
-   },
-   "concept": {
-    "title": "Interface tension from a Cahn–Hilliard free energy",
-    "explain": "Background, standard theory. In a phase-field model the interface is a thin smooth layer where the order parameter goes from −1 to +1. A double-well energy (strength \\( \\beta \\)) and a gradient penalty (strength \\( \\kappa \\)) fight; their balance sets both the interface width \\( \\xi \\) and the surface tension.",
-    "math": "\\phi(x)=\\tanh\\!\\frac{x}{\\sqrt{2}\\,\\xi},\\qquad \\xi=\\sqrt{\\kappa/\\beta},\\qquad \\sigma=\\frac{2\\sqrt{2}}{3}\\sqrt{\\kappa\\beta}",
-    "example": "To get \\( \\sigma=0.05 \\) N/m with \\( \\xi=1 \\) nm: \\( \\sqrt{\\kappa\\beta}=0.05303 \\), so \\( \\kappa=5.30\\times10^{-11} \\) J/m and \\( \\beta=5.30\\times10^{7} \\) J/m³. Check: \\( \\tfrac{2\\sqrt2}{3}\\sqrt{\\kappa\\beta}=0.0500 \\) N/m."
-   },
-   "why": "Amberg is one of the names on your wettability list (Do-Quang & Amberg). It tells you which contact-line parameter truly needs data, a useful line for your review section comparing phase-field and VOF contact-angle methods."
-  },
-  {
-   "title": "Vapor-Film modulated cavity evolution and drag reduction during water entry",
-   "authors": "L. Yang, Z. Xue, D. Bi et al.",
-   "venue": "Physical Review Fluids",
-   "date": "2026-11-24",
-   "url": "https://doi.org/10.1103/62d1-3ckk",
-   "tags": [
-    "Water entry",
-    "Cavity",
-    "Boiling"
-   ],
-   "relevance": 5,
-   "hasAbstract": true,
-   "story": "Drop a hot sphere into water and it may never touch the liquid: a thin vapour film can wrap it, like a Leidenfrost drop turned inside out. That film changes the cavity behind the sphere and how much drag it feels. The authors map when each boiling regime occurs using the Jakob and Weber numbers and measure how the film thickness scales.",
-   "keyIdeas": [
-    "A regime map built on the Jakob and Weber numbers organises cavity and vapour-film behaviour for heated spheres entering water.",
-    "The two regime-transition boundaries shift in opposite directions as the Weber number rises, and film thickness follows a unified power law whose fitted exponents agree with theory.",
-    "The film lowers drag by weakening wall shear stress, but a stable film adds substantial thermal resistance — a trade-off."
-   ],
-   "summary": {
-    "problem": "How cavities and vapour films evolve across boiling regimes when heated spheres enter water, and the trade-off between drag reduction and heat transfer.",
-    "method": "A regime map in Jakob–Weber space with film-thickness scaling.",
-    "result": "Transition boundaries move in opposite directions with We; film thickness obeys a unified power law matching theory; the film reduces drag via lower wall shear but adds thermal resistance. No numeric values in the abstract."
-   },
-   "concept": {
-    "title": "Weber and Jakob numbers",
-    "explain": "Background. The Weber number compares inertia with surface tension; the Jakob number compares sensible heat with latent heat. Together they say whether the liquid can reach the hot wall and how much vapour forms.",
-    "math": "\\mathrm{We}=\\frac{\\rho U^2 D}{\\sigma},\\qquad \\mathrm{Ja}=\\frac{c_p\\,\\Delta T}{h_{fg}}",
-    "example": "A 20 mm sphere entering water at 2 m/s: \\( \\mathrm{We}=1000\\cdot 2^2\\cdot0.02/0.072=1111 \\). With 80 K subcooling, \\( \\mathrm{Ja}=4186\\cdot80/2.257\\times10^{6}=0.148 \\)."
-   },
-   "why": "A vapour film is a sub-cell gas layer between solid and liquid — exactly the 'rule for sub-cell gas layers' in your proposal and the air film in your solver, here with phase change. It is a strong citation for the water-entry section."
-  },
-  {
-   "title": "Fully discrete, fully decoupled, second-order unconditionally energy-stable finite element scheme for the Navier–Stokes–Cahn–Hilliard moving contact line model",
-   "authors": "X. Dong, T. Wang, X. Yang",
-   "venue": "Journal of Computational Physics",
-   "date": "2026-11-12",
-   "url": "https://doi.org/10.1016/j.jcp.2026.115579",
-   "tags": [
-    "Contact line",
-    "Phase field",
-    "Numerics"
-   ],
-   "relevance": 4,
-   "hasAbstract": true,
-   "story": "Phase-field contact-line models couple flow, interface and wall conditions so tightly that naive time stepping can create energy out of nothing and blow up. The authors want a scheme that is second-order, linear, solves each piece separately, and can never gain energy, whatever the time step. The catch: finite elements break the neat energy identity at the wall, and they repair it with a special boundary projection.",
-   "keyIdeas": [
-    "The scheme combines BDF2 time stepping, conforming finite elements, artificial compressibility and a SAV/ZEC reformulation of the nonlinear bulk, boundary and coupling terms under generalized Navier boundary conditions with dynamic contact-line relaxation.",
-    "Each step reduces to linear elliptic subproblems plus scalar equations; a generalized boundary L2-projection restores the discrete energy identity.",
-    "Proved: unconditional energy stability, a uniform lower bound on discrete energy, unique solvability; tests show second-order time convergence and 2D/3D droplets on uniform and chemically patterned substrates."
-   ],
-   "summary": {
-    "problem": "Building a fully discrete NSCH moving-contact-line scheme that is second-order, linear, fully decoupled and unconditionally energy-stable.",
-    "method": "BDF2 + conforming FEM + artificial compressibility + SAV/ZEC reformulation, with a generalized boundary L2-projection.",
-    "result": "Unconditional energy stability and unique solvability proved; agreement with benchmark moving-contact-line results, second-order temporal convergence, energy dissipation and volume preservation in 2D and 3D."
-   },
-   "concept": {
-    "title": "BDF2 time derivative",
-    "explain": "Background. BDF2 uses three time levels to approximate a time derivative to second order, and it is a common base for energy-stable schemes because it damps high frequencies.",
-    "math": "\\left.\\frac{\\partial\\phi}{\\partial t}\\right|^{n+1}\\approx\\frac{3\\phi^{n+1}-4\\phi^{n}+\\phi^{n-1}}{2\\Delta t}",
-    "example": "For \\( \\phi=t^2 \\) with \\( \\Delta t=0.1 \\): \\( \\phi^{n-1}=0,\\ \\phi^{n}=0.01,\\ \\phi^{n+1}=0.04 \\). BDF2 gives \\( (0.12-0.04+0)/0.2=0.4 \\), exactly \\( 2t=0.4 \\) at \\( t=0.2 \\)."
-   },
-   "why": "Chemically patterned substrates and dynamic contact-line relaxation are the phase-field analogue of your three-phase contact-line cases; the 'energy can never grow' property is a good benchmark to ask of your own coupled solver."
-  },
-  {
-   "title": "Modelling and Analysis of Ballistic Stability of High-speed Projectiles during Water Entry and Exit",
-   "authors": "B. Zhou, Y. Zhang, Z. Zhao et al.",
-   "venue": "Journal of Physics: Conference Series",
    "date": "2026-12-01",
-   "url": "https://doi.org/10.1088/1742-6596/3353/8/082032",
-   "tags": [
-    "Water entry",
-    "Overset",
-    "FSI / rigid body"
-   ],
-   "relevance": 4,
-   "hasAbstract": true,
-   "story": "A projectile flies through a wave, dives in, and must come out again without tumbling. In those milliseconds it crosses air, water and its own vapour cavity. The authors pair high-speed video and an onboard accelerometer with a VOF + cavitation + overset-mesh simulation, then turn the computed forces into a stability model.",
-   "keyIdeas": [
-    "Experiments give cavity profiles and axial loads; simulation combines VOF, detached-eddy simulation, Schnerr–Sauer cavitation, overset mesh and a three-DOF solver.",
-    "The computed cavity diameter matches experiment within 1.41% maximum relative error and three main axial-load peaks are reproduced.",
-    "Restoring force and moment from the validated flow feed a state-space ballistic-stability model integrated with Runge–Kutta; trajectory and attitude prediction are left for later."
-   ],
-   "summary": {
-    "problem": "Predicting aerial–aquatic projectile behaviour needs a workflow that resolves air–water transitions, cavitation and rigid-body motion.",
-    "method": "High-speed imaging and accelerometer data; VOF + DES + Schnerr–Sauer cavitation + overset mesh + 3-DOF motion; state-space stability model.",
-    "result": "Cavity diameter within 1.41% of experiment; three axial-load peaks reproduced; independent trajectory and attitude predictions still to be done."
-   },
-   "concept": {
-    "title": "Cavitation number",
-    "explain": "Background. The cavitation number compares how far the ambient pressure is above vapour pressure with the dynamic pressure of the flow. Small values mean vapour cavities form easily.",
-    "math": "\\sigma_v=\\frac{p_\\infty-p_v}{\\tfrac12\\rho U^2}",
-    "example": "Water at 20°C (\\( p_v=2339 \\) Pa), \\( p_\\infty=101325 \\) Pa, \\( U=100 \\) m/s: \\( \\sigma_v=98986/(0.5\\cdot1000\\cdot100^2)=0.0198 \\) — strongly cavitating."
-   },
-   "why": "Overset mesh is one of the four FSI grid families in your review; this is a concrete validated example (1.41% cavity error) you can tabulate next to fictitious-domain approaches such as Pathak & Raessi."
-  },
-  {
-   "title": "Effect of Length-to-Diameter Ratio on Cavity Evolution during High-Speed Shallow-Angle Water Entry of Cylinders",
-   "authors": "X. Yan, Z. Guo, S. Sun et al.",
-   "venue": "Journal of Physics: Conference Series",
-   "date": "2026-12-01",
-   "url": "https://doi.org/10.1088/1742-6596/3353/8/082031",
-   "tags": [
-    "Water entry",
-    "Cavity",
-    "FSI / rigid body"
-   ],
-   "relevance": 4,
-   "hasAbstract": true,
-   "story": "Fire a cylinder into water at 600 m/s and a shallow 8° angle and it can skip like a stone or dive. Inside its cavity the tail bangs against the cavity wall ('tail slap'). The authors vary only the length-to-diameter ratio and watch which cylinders ricochet and which stay under.",
-   "keyIdeas": [
-    "3D CFD at 600 m/s and 8° entry angle for L/D = 3, 5, 7 and 9.",
-    "Short cylinders (L/D ≤ 5) slap repeatedly and ricochet; long ones (L/D ≥ 7) slap later and stay below the surface.",
-    "Splash forms upward and downward jets; the downward jet hits the lower cavity wall, with local collapse at L/D = 7; for titanium cylinders the larger moment of inertia changes the tail-slap evolution."
-   ],
-   "summary": {
-    "problem": "How cavity and tail-slap behaviour of cylinders depends on L/D in high-speed, shallow-angle water entry.",
-    "method": "3D CFD at 600 m/s and 8°, L/D = 3, 5, 7, 9.",
-    "result": "Cavity opening goes from expansion to contraction; tail-slap onset is delayed with L/D; L/D ≤ 5 ricochet, L/D ≥ 7 stay submerged; asymmetric splash jets with local collapse at L/D = 7."
-   },
-   "concept": {
-    "title": "Moment of inertia of a cylinder",
-    "explain": "Background. How quickly a body pitches under a moment depends on its moment of inertia; for a solid cylinder about a transverse axis through its centre, length dominates once L is several diameters.",
-    "math": "I=\\frac{m}{12}\\left(3r^2+L^2\\right),\\qquad m=\\rho\\pi r^2 L",
-    "example": "Titanium (\\( \\rho=4500 \\) kg/m³), \\( D=10 \\) mm. L/D = 3: \\( m=0.0106 \\) kg, \\( I=8.61\\times10^{-7} \\) kg·m². L/D = 9: \\( m=0.0318 \\) kg, \\( I=2.17\\times10^{-5} \\) kg·m² — 25 times larger, so pitch is far slower."
-   },
-   "why": "Rigid bodies in multiphase flow with six-DOF response is your topic 4; tail slap is a hard test for any 'solid moving without remeshing' method in your proposal."
-  },
-  {
-   "title": "Parametrised-Quadratic Interface Reconstruction and Geometric Velocity Extension in the Volume-of-Fluid Framework",
-   "authors": "V. M. S. K. Minnikanti, W. Yan, S. Karagadde",
-   "venue": "arXiv",
-   "date": "2026-11-16",
-   "url": "https://doi.org/10.48550/arxiv.2611.20802",
-   "tags": [
-    "VOF / PLIC",
-    "Phase change"
-   ],
-   "relevance": 4,
-   "hasAbstract": true,
-   "story": "PLIC draws a straight line in each cell, but real interfaces curve. When the interface itself moves by its own normal speed — melting or solidifying — VOF also needs that speed off the interface. The authors draw a parametric curve instead of a line and extend the normal velocity geometrically, keeping mass conserved.",
-   "keyIdeas": [
-    "A conservative PI-VOF method reconstructs the interface with parametric curves instead of straight PLIC segments.",
-    "Normal velocity is extended geometrically away from the interface, with an Eulerian-implicit/Lagrangian-explicit scheme.",
-    "Reversible-vortex tests reach near-second-order transport convergence with mass conservation; Stefan benchmarks with capillarity and attachment kinetics converge at second order."
-   ],
-   "summary": {
-    "problem": "VOF on fixed Cartesian grids needs a velocity extension off the interface when the interface moves by its own normal speed.",
-    "method": "Conservative parametrised-quadratic interface reconstruction, geometric normal-velocity extension, Eulerian-implicit/Lagrangian-explicit scheme.",
-    "result": "Near-second-order transport convergence with mass conservation; second-order convergence on coupled Stefan benchmarks. No error values in the abstract."
-   },
-   "concept": {
-    "title": "Why a straight line misses curvature",
-    "explain": "Background. A straight segment across a cell misses a curved interface by the sagitta, which shrinks like \\( h^2 \\). A quadratic piece captures that bulge, which is why curved reconstructions can reach higher accuracy.",
-    "math": "s=R-\\sqrt{R^2-(h/2)^2}\\approx\\frac{h^2}{8R}",
-    "example": "Circle of radius \\( R=1 \\), cell chord \\( h=0.1 \\): exact sagitta 0.0012508, approximation \\( 0.1^2/8=0.00125 \\). Halving \\( h \\) cuts it by 4."
-   },
-   "why": "A curved reconstruction is a natural comparison point for PLIC-Net; the velocity-extension idea also matters near a moving solid, where you need fluid velocities in cells the solid occupies."
-  },
-  {
-   "title": "Stick–slip dynamics of a moving contact line: From microscopic pinning and elasticity to macroscopic avalanches and extreme value statistics",
-   "authors": "C. Yan, J.-Y. Lo, P. Tong et al.",
-   "venue": "The Journal of Chemical Physics",
-   "date": "2026-12-10",
-   "url": "https://doi.org/10.1063/5.0357546",
-   "tags": [
-    "Contact line",
-    "Pinning",
-    "Hysteresis"
-   ],
-   "relevance": 4,
-   "hasAbstract": true,
-   "story": "Push a contact line across a rough surface and it does not glide: it sticks, then jumps. The authors watch these jerks with an atomic-force-microscope setup and model surface defects as a random field of pinning forces. The jumps turn out to follow the same statistics as magnetic avalanches.",
-   "keyIdeas": [
-    "Steady stick–slip motion of a driven contact line on a rough surface is measured at the mesoscale with AFM.",
-    "Sticking from surface heterogeneity is modelled as a random pinning-force field acting on an elastic contact line.",
-    "The mean position follows the ABBM (avalanche) model, slips follow a generalized extreme value distribution, and local pinning-force gradients are exponentially distributed."
-   ],
-   "summary": {
-    "problem": "Steady stick–slip motion of a moving contact line on a rough surface, and how heterogeneity pins it.",
-    "method": "AFM-based mesoscale experiments plus a theory with a random pinning force field and contact-line elasticity.",
-    "result": "ABBM dynamics for the mean position; generalized extreme value distribution of slips; exponential distribution of pinning-force gradients, implying an exponential tail of local pinning forces. No numbers in the abstract."
-   },
-   "concept": {
-    "title": "Contact-angle hysteresis as a pinning force",
-    "explain": "Background. Between the receding and advancing angles the line does not move; the difference corresponds to a maximum pinning force per unit length the surface can hold.",
-    "math": "f_{\\mathrm{pin}}=\\sigma\\left(\\cos\\theta_r-\\cos\\theta_a\\right)",
-    "example": "Water (\\( \\sigma=0.072 \\) N/m), \\( \\theta_a=80^\\circ,\\ \\theta_r=60^\\circ \\): \\( f=0.072\\,(0.5-0.1736)=0.0235 \\) N/m."
-   },
-   "why": "Pinning and hysteresis are on your contact-line list; this gives physical grounding for a hysteresis window in your moving-solid contact-angle model."
-  },
-  {
-   "title": "Evaporation of micro- and nanodroplets",
-   "authors": "L. Caciolla, D. Abbondanza, M. Gallo et al.",
-   "venue": "Journal of Fluid Mechanics",
-   "date": "2026-11-25",
-   "url": "https://doi.org/10.1017/jfm.2026.12273",
+   "url": "https://doi.org/10.1063/5.0358884",
    "tags": [
     "Droplets",
     "Wettability",
-    "Diffuse interface"
-   ],
-   "relevance": 3,
-   "hasAbstract": true,
-   "story": "A tiny droplet on a warm surface shrinks, and how fast depends on how much it wets the surface. Molecular simulations are too slow for this and continuum models miss the small scales. The authors use a mesoscale diffuse-interface model that bridges both.",
-   "keyIdeas": [
-    "A mesoscale diffuse-interface model of spherical and sessile micro- and nanodroplets agrees with atomistic simulations at small scales and recovers macroscopic behaviour at larger scales.",
-    "Sessile droplets are diffusion-limited for all wettabilities tested; higher equilibrium contact angles give longer lifetimes.",
-    "Substrate temperature changes the apparent contact angle; above a critical temperature a vapour layer forms under the drop and reduces the flux. High density ratios remain a limitation."
-   ],
-   "summary": {
-    "problem": "Multiscale droplet evaporation is hard to study, and wettability and substrate temperature affect it.",
-    "method": "Mesoscale diffuse-interface simulations, compared with atomistic results and interpreted with a diffusion-limited sharp-interface model that relaxes some D²-law assumptions.",
-    "result": "Diffusion-limited evaporation at all wettabilities; longer life at higher contact angle; temperature-dependent apparent angle; vapour layer above a critical temperature. No numbers in the abstract."
-   },
-   "concept": {
-    "title": "The D² law",
-    "explain": "Background. For a diffusion-limited spherical droplet, the square of the diameter falls linearly in time, so lifetime scales with the initial diameter squared.",
-    "math": "D^2(t)=D_0^2-Kt,\\qquad t_{\\mathrm{life}}=D_0^2/K",
-    "example": "With an illustrative \\( K=10^{-9} \\) m²/s and \\( D_0=10\\ \\mu \\)m: \\( t_{\\mathrm{life}}=10^{-10}/10^{-9}=0.1 \\) s; a 1 µm drop lives 0.001 s."
-   },
-   "why": "The apparent contact angle changing with wall temperature, and a vapour layer under the drop, echo your sub-cell gas-layer question; the density-ratio limitation is a point for your Poisson-conditioning note."
-  },
-  {
-   "title": "Similarity Criteria for High-Speed Projectile Water-Entry Stability under Wave Conditions",
-   "authors": "G. Gong, Z. Zhao, B. Zhou et al.",
-   "venue": "Journal of Physics: Conference Series",
-   "date": "2026-12-01",
-   "url": "https://doi.org/10.1088/1742-6596/3353/8/082029",
-   "tags": [
-    "Water entry",
-    "Scaling"
-   ],
-   "relevance": 3,
-   "hasAbstract": true,
-   "story": "Full-size tests of projectiles entering waves are costly, so people test scale models — but which numbers must match? The authors build a dimensionless set with Buckingham-Pi and test geometric scale, wave phase and scaling schemes with VOF, cavitation and overset simulations.",
-   "keyIdeas": [
-    "A Buckingham-Pi dimensionless system is set up for high-speed water entry in waves.",
-    "VOF, Schnerr–Sauer cavitation and DES with overset mesh test geometric scale, phase coefficients and scaling schemes.",
-    "Scale changes alter projectile–cavity coupling, pitching moment, attitude and trajectory; a criterion keeping dimensionless groups and wave steepness consistent is proposed."
-   ],
-   "summary": {
-    "problem": "No effective similarity criteria exist for scaled high-speed water-entry tests in waves.",
-    "method": "Buckingham-Pi analysis plus VOF/cavitation/DES/overset simulations.",
-    "result": "Scale affects projectile–cavity coupling and attitude; a phase coefficient links nominal and local wave-surface inclination; a scaling criterion is proposed. No numbers in the abstract."
-   },
-   "concept": {
-    "title": "Froude scaling",
-    "explain": "Background. When gravity and inertia matter, model tests keep the Froude number fixed, so velocity scales with the square root of length. Cavitation and Weber numbers usually cannot be matched at the same time.",
-    "math": "\\mathrm{Fr}=\\frac{U}{\\sqrt{gL}}",
-    "example": "A 1:4 model of a 100 m/s entry keeps Fr if \\( U_m=100\\sqrt{1/4}=50 \\) m/s."
-   },
-   "why": "Useful for the 'dimensionless parameters' table in your review; your wettability cases need Weber and capillary numbers that compete with Froude in the same way."
-  },
-  {
-   "title": "A rotated-Riemann discrete-equations method for two-phase interfaces with phase transition",
-   "authors": "T. Paula, A. Bußmann, N. A. Adams",
-   "venue": "Journal of Computational Physics",
-   "date": "2026-10-31",
-   "url": "https://doi.org/10.1016/j.jcp.2026.115544",
-   "tags": [
-    "Interface capturing",
-    "Phase change"
-   ],
-   "relevance": 3,
-   "hasAbstract": true,
-   "story": "Evaporation at an interface is easy to solve in 1D, but in 2D the same solver applied along grid lines gives nonsense if the interface is slanted. The authors rotate the local Riemann problem so it is solved along the interface normal, then fold it back into a grid-aligned scheme.",
-   "keyIdeas": [
-    "The RDEMIC discrete-equations interface-capturing method uses HLLC and HLLP Riemann approximations for flows with evaporation and condensation.",
-    "Rotational invariance is restored by solving in an interface-aligned frame (normal and tangential parts) while staying consistent with grid-aligned discretisation.",
-    "Two kinetic relations give the interfacial mass flux; tests from 1D benchmarks to shock–interface interaction remove grid-alignment artefacts."
-   ],
-   "summary": {
-    "problem": "Grid-aligned phase-transition Riemann solvers give unphysical results for interfaces not aligned with the grid.",
-    "method": "Rotated-Riemann discrete-equations method (HLLC/HLLP) in an interface-aligned frame; kinetic relations for mass flux.",
-    "result": "Accurate interface dynamics with mass transfer; grid-alignment artefacts removed; robust predictions and fast convergence reported. No error values in the abstract."
-   },
-   "concept": {
-    "title": "Normal and tangential velocity components",
-    "explain": "Background. Rotating into the interface frame means splitting velocity into a part along the normal and a part along the tangent; jump conditions act on the normal part.",
-    "math": "u_n=\\mathbf{u}\\cdot\\mathbf{n},\\qquad u_t=\\mathbf{u}\\cdot\\mathbf{t},\\qquad \\mathbf{t}=(-n_y,\\ n_x)",
-    "example": "\\( \\mathbf{u}=(1,0) \\), interface at 45° so \\( \\mathbf{n}=(0.7071,0.7071) \\), \\( \\mathbf{t}=(-0.7071,0.7071) \\): \\( u_n=0.7071,\\ u_t=-0.7071 \\)."
-   },
-   "why": "The 'solve along the interface normal' idea is the same geometry your PLIC normal and wall-angle routines rely on; good background for density-jump flux treatments."
-  },
-  {
-   "title": "Physics-Informed Machine Learning for Two-Phase Stefan Problem",
-   "authors": "C.-C. Chang, T.-S. Lin, M.-C. Lai",
-   "venue": "Communications in Computational Physics",
-   "date": "2026-11-10",
-   "url": "https://doi.org/10.4208/cicp.oa-2025-0344",
-   "tags": [
-    "ML for interfaces",
-    "Phase change"
-   ],
-   "relevance": 3,
-   "hasAbstract": true,
-   "story": "Ice melting in water has a moving boundary whose speed depends on the jump in heat flux across it. Neural networks find such jumps hard. The authors track the interface explicitly, feed the network a level-set function so it knows where the jump is, and use a second network to classify which material each point is in.",
-   "keyIdeas": [
-    "A PINN for two-phase Stefan problems tracks interface motion explicitly and enforces the temperature-gradient jump.",
-    "Two networks: one for the field, one for fast thermal-diffusivity classification used to choose training points; input is augmented with a modified zero level-set function.",
-    "Better accuracy than literature methods on dynamical problems, and it can capture an unstable interface evolution linked to Mullins–Sekerka instability."
-   ],
-   "summary": {
-    "problem": "The Stefan free-boundary problem has a moving interface and nonlinear temperature–phase coupling.",
-    "method": "PINN with explicit interface tracking, gradient-jump enforcement, a diffusivity-classifier network and level-set-augmented input.",
-    "result": "Superior accuracy compared with literature methods; captures Mullins–Sekerka-type unstable growth. No numbers in the abstract."
-   },
-   "concept": {
-    "title": "The Stefan condition",
-    "explain": "Background. The interface speed is set by how much heat flux jumps across it, divided by the latent heat per volume.",
-    "math": "\\rho L\\,V_n=k_s\\frac{\\partial T_s}{\\partial n}-k_l\\frac{\\partial T_l}{\\partial n}",
-    "example": "A net flux jump of 1000 W/m² into ice (\\( \\rho L=1000\\cdot334000=3.34\\times10^8 \\) J/m³) moves the front at \\( V=3.0\\times10^{-6} \\) m/s."
-   },
-   "why": "The level-set-augmented input is a direct trick for PLIC-Net: telling a network where the jump lives is the same problem as learning reconstruction near a sharp interface."
-  },
-  {
-   "title": "Contact-line dynamics and critical heat flux on 3D-printed microporous grids",
-   "authors": "Z. Wang, H. Dong, L. Shen et al.",
-   "venue": "Cell Reports Physical Science",
-   "date": "2026-11-21",
-   "url": "https://doi.org/10.1016/j.xcrp.2026.103671",
-   "tags": [
-    "Contact line",
-    "Boiling"
-   ],
-   "relevance": 3,
-   "hasAbstract": true,
-   "story": "Boiling surfaces fail when vapour blankets the wall. The authors 3D-print porous grids and film bubbles from inside with an endoscope, and find two contact lines at once — at the grid base and at the top surface. How fast these lines expand predicts the boiling limit.",
-   "keyIdeas": [
-    "Additively manufactured 3D microporous grids are studied with in situ endoscopic imaging.",
-    "Two spatially separated three-phase contact lines form at once, along the grid base and the upper surface.",
-    "Across six designs, contact-line expansion rate correlates roughly linearly with CHF; the best dual-layer grid reaches about 331 W/cm², 176% above smooth copper."
-   ],
-   "summary": {
-    "problem": "Hydrodynamic models poorly capture critical heat flux on structured surfaces.",
-    "method": "3D-printed microporous grids, six architectures, endoscopic imaging of bubbles and contact lines.",
-    "result": "Near-linear correlation of contact-line expansion rate with CHF; dual-layer grid CHF ≈ 331 W/cm² (+176% over smooth copper). Liquid redistribution was not directly quantified."
-   },
-   "concept": {
-    "title": "Zuber's critical heat flux",
-    "explain": "Background. Classical hydrodynamic theory predicts the boiling limit from vapour–liquid instability; structured surfaces can beat it.",
-    "math": "q''_{\\mathrm{CHF}}=0.131\\,h_{fg}\\,\\rho_v^{1/2}\\left[\\sigma g(\\rho_l-\\rho_v)\\right]^{1/4}",
-    "example": "Water at 1 atm (\\( h_{fg}=2.257\\times10^6,\\ \\rho_v=0.598,\\ \\rho_l=958,\\ \\sigma=0.0589 \\)): \\( q''\\approx1.11\\times10^6 \\) W/m² = 111 W/cm². The 331 W/cm² grid is about 3 times this."
-   },
-   "why": "A real case with two simultaneous three-phase contact lines, the kind of geometry your three-phase reconstruction cases must handle."
-  },
-  {
-   "title": "Closures for drag, lift, and torque for dynamic arrays of spherocylinders using an Immersed Boundary Method",
-   "authors": "R. Panjabi, A. H. Huijgen, M. W. Baltussen et al.",
-   "venue": "arXiv",
-   "date": "2026-12-03",
-   "url": "https://doi.org/10.48550/arxiv.2612.05258",
-   "tags": [
-    "FSI / IBM",
-    "Rigid bodies"
-   ],
-   "relevance": 3,
-   "hasAbstract": true,
-   "story": "Rod-shaped particles in a flow push and spin each other. To model millions of them, engineers need simple formulas for drag, lift and torque. The authors resolve freely moving spherocylinders with an immersed boundary method and fit those formulas.",
-   "keyIdeas": [
-    "Particle-resolved IBM simulations of freely moving spherocylinders with aspect ratio 4.",
-    "Solid fractions 0.1–0.4 and Reynolds numbers 5–500.",
-    "Drag rises with solid fraction; correlations, an integral timescale and a stochastic model are provided."
-   ],
-   "summary": {
-    "problem": "Closures are needed for drag, lift and torque in dynamic arrays of non-spherical particles.",
-    "method": "Immersed boundary particle-resolved simulations, aspect ratio 4, φ = 0.1–0.4, Re = 5–500.",
-    "result": "Drag increases with solid fraction; other force components not significant; correlations and a stochastic model given."
-   },
-   "concept": {
-    "title": "Particle Reynolds number",
-    "explain": "Background. The particle Reynolds number compares inertia with viscosity at the particle scale and sets which drag law applies.",
-    "math": "\\mathrm{Re}_p=\\frac{\\rho U d}{\\mu}",
-    "example": "A 1 mm particle in water slipping at 0.1 m/s: \\( \\mathrm{Re}_p=1000\\cdot0.1\\cdot0.001/0.001=100 \\)."
-   },
-   "why": "Freely moving rigid bodies on a fixed grid is the single-phase cousin of your fictitious-domain FSI; a useful validation dataset type for your review."
-  },
-  {
-   "title": "A parametric study of Rayleigh-Taylor instability using the volume-of-fluid method in OpenFOAM",
-   "authors": "L. Aydinbakar",
-   "venue": "Gumushane University Journal of Science Institute",
-   "date": "2026-11-17",
-   "url": "https://doi.org/10.17714/gumusfenbil.1934759",
-   "tags": [
-    "OpenFOAM",
     "VOF / PLIC"
    ],
-   "relevance": 3,
+   "relevance": 4,
    "hasAbstract": true,
-   "story": "Heavy fluid over light fluid is unstable, and fingers grow. This study runs a classic 2D benchmark many times in OpenFOAM's VOF solver, changing one setting at a time, to see which settings actually matter.",
-   "keyIdeas": [
-    "23 single-parameter cases over six axes plus a 3×3 Atwood–Courant matrix on the Guermond–Quartapelle (2000) benchmark.",
-    "Grid convergence of mixing length is monotonic: convergence index 1.08% on the finest grid and 11.0% on the 200×800 baseline.",
-    "Atwood number dominates (4.95× variation); RANS-closure changes stay below 1.2%; interface-compression coefficient matters (6.2%) only at one setting."
-   ],
    "summary": {
-    "problem": "Which numerical and physical parameters control VOF results for a standard Rayleigh–Taylor benchmark.",
-    "method": "Parametric OpenFOAM VOF study: 23 single-parameter cases and an Atwood–Courant matrix.",
-    "result": "GCI 1.08% on finest grid; Atwood number dominates; closure effects < 1.2%; L∞ errors against reference 0.082–0.094."
+    "problem": "Target curvature changes how an impacting droplet spreads and how hard it pushes, which makes the motion and force harder to predict than on a flat wall.",
+    "method": "A volume-of-fluid model of spreading, retraction, rebound and deposition on spheres, varying wettability, sphere curvature, Weber number and Ohnesorge number.",
+    "result": "The wall force shows two peaks in the complete and partial rebound modes. A larger contact angle reduces the maximum spreading length and the contact time. The first (dimensionless) peak force falls with Weber number and then levels off. A larger Ohnesorge number shortens the spreading and lengthens the contact."
    },
    "concept": {
-    "title": "Rayleigh–Taylor linear growth",
-    "explain": "Background. In the linear stage a perturbation of wavenumber k grows exponentially at a rate set by the Atwood number and gravity.",
-    "math": "A=\\frac{\\rho_1-\\rho_2}{\\rho_1+\\rho_2},\\qquad \\gamma=\\sqrt{A g k}",
-    "example": "Density ratio 3 gives \\( A=0.5 \\). For a 1 m wavelength (\\( k=6.283 \\)): \\( \\gamma=\\sqrt{0.5\\cdot9.81\\cdot6.283}=5.55 \\) s⁻¹."
+    "title": "Inertia–capillary contact time",
+    "explain": "Background. A bouncing drop behaves like a spring: liquid mass is the inertia and surface tension is the stiffness. For fast enough impacts on a flat, strongly water-repellent wall, the contact time depends on drop size but hardly on impact speed.",
+    "math": "t_c\\approx 2.6\\sqrt{\\frac{\\rho R^3}{\\sigma}}",
+    "example": "A water drop with \\( R=1 \\) mm: \\( t_c\\approx2.6\\sqrt{998\\times10^{-9}/0.072}=9.7 \\) ms. At 1 m/s its Weber number on diameter is about 28."
    },
-   "why": "A model of how to report OpenFOAM validation with grid-convergence indices — directly reusable in your validation chapter."
+   "why": "This is the mirror image of your problem: a contact angle imposed on a curved solid in VOF. It gives force histories you could compare with before you let the sphere move.",
+   "story": "A drop hits a ball instead of a flat plate. It wraps around the curve, pulls back, and may jump off. While this happens the ball feels a push, and in rebound cases a second push. The authors used VOF simulations to find how wettability, curvature, speed and viscosity shape those pushes.",
+   "keyIdeas": [
+    "Complete and partial rebound produce two peaks in the wall force.",
+    "Lower wettability (a larger contact angle) reduces the spreading length and the contact time, and significantly changes the second peak.",
+    "The first peak force decreases with Weber number and levels off; a higher Ohnesorge number slightly increases it."
+   ]
   },
   {
-   "title": "Temporal deflation-based acceleration of pressure poisson equation solvers in moving particle semi-implicit method",
-   "authors": "W. Gao, Q. Sun, X. Yu",
-   "venue": "Computers & Fluids",
-   "date": "2026-12-01",
-   "url": "https://doi.org/10.1016/j.compfluid.2026.107373",
+   "title": "Quantum Finite Element Method for the 3D Heterogeneous Poisson Equation Applied to Fracture Flow",
+   "authors": "J. Kath, A. Pechan, D. O'Malley",
+   "venue": "arXiv (preprint)",
+   "date": "2026-12-14",
+   "url": "https://doi.org/10.48550/arxiv.2612.23397",
    "tags": [
+    "Quantum",
     "Poisson solver",
     "Preconditioning"
    ],
-   "relevance": 4,
-   "hasAbstract": false,
+   "relevance": 5,
+   "hasAbstract": true,
    "summary": {
-    "problem": "Title only — abstract not available.",
-    "method": "From the title: a deflation technique that reuses information across time steps to speed up the pressure Poisson solve in the MPS particle method.",
-    "result": "Open the paper to see results."
+    "problem": "Resolving fractures at many scales gives large, ill-conditioned Poisson systems, and quantum linear solvers only gain an advantage if those systems are preconditioned.",
+    "method": "Finite elements with a quantum-adapted Bramble–Pasciak–Xu (BPX) multilevel preconditioner for the 3D Poisson equation with fractal, high-contrast permeability, comparing preconditioned and unpreconditioned QSVT solvers.",
+    "result": "The conditioning dependence of the quantum solver on system size falls from O(N^{1/3}) to O(log N), and the QSVT step count drops substantially. High coefficient contrast remains a key obstacle."
    },
    "concept": {
-    "title": "Why conditioning sets iteration count",
-    "explain": "Background, not from this paper. Conjugate-gradient error shrinks each iteration by a factor depending on the condition number κ; deflation removes the worst eigenvalues to lower the effective κ.",
-    "math": "\\|e_k\\|\\le 2\\left(\\frac{\\sqrt{\\kappa}-1}{\\sqrt{\\kappa}+1}\\right)^{k}\\|e_0\\|",
-    "example": "\\( \\kappa=10^4 \\): factor 0.980, about 691 iterations for \\( 10^{-6} \\). \\( \\kappa=10^2 \\): factor 0.818, about 69 iterations."
+    "title": "Mesh-dependent conditioning",
+    "explain": "Background. The condition number κ is the ratio of the largest to the smallest eigenvalue. For a 3D Poisson matrix with N unknowns the grid spacing scales as \\( N^{-1/3} \\), so κ grows as the mesh is refined. A multilevel preconditioner treats every length scale at once and removes most of that growth. The abstract does not define N; here it means the number of unknowns.",
+    "math": "\\kappa(A)\\sim h^{-2}\\sim N^{2/3},\\qquad \\sqrt{\\kappa(A)}\\sim N^{1/3}",
+    "example": "With \\( N=10^6 \\): \\( N^{1/3}=100 \\) but \\( \\log_2N\\approx20 \\). With \\( N=10^9 \\): 1000 against about 30. These are growth rates, not actual step counts, because constants are ignored."
    },
-   "why": "Direct input for your Poisson condition-number note: temporal deflation is a cheap idea to test on the variable-density matrix in your solver."
+   "why": "This is close to your Poisson condition-number note. Fracture permeability contrast plays the same role as the density jump 1/ρ in your pressure equation, and the paper says that contrast is what still hurts after the mesh dependence is fixed.",
+   "story": "Water underground runs through a tangle of cracks, from huge to hairline. The big cracks carry most of the flow, but the small ones decide which paths connect. Capturing all of them gives a Poisson matrix so badly conditioned that even a quantum solver would slow down. The authors add a multilevel preconditioner designed for quantum use and measure how much it helps.",
+   "keyIdeas": [
+    "Quantum linear solvers depend critically on preconditioning for any advantage.",
+    "A quantum-adapted BPX preconditioner reduces the size dependence from O(N^{1/3}) to O(log N).",
+    "High coefficient contrast is still a key obstacle, even with the preconditioner."
+   ]
   },
   {
-   "title": "A bidirectional coupled CFD-FEM method for water entry of multiple hyper-elastic cylinders with large slenderness ratio",
-   "authors": "S. Xia, Y. Wei, C. Wang",
-   "venue": "International Communications in Heat and Mass Transfer",
-   "date": "2026-11-04",
-   "url": "https://doi.org/10.1016/j.icheatmasstransfer.2026.112972",
+   "title": "A branch-free three-dimensional ghost-cell immersed boundary method with direction-averaged extrapolation kernels",
+   "authors": "I. Takarabe, R. Saeki, K. Fukagata",
+   "venue": "arXiv (preprint)",
+   "date": "2026-11-19",
+   "url": "https://doi.org/10.48550/arxiv.2611.25618",
+   "tags": [
+    "FSI / IBM",
+    "Numerics"
+   ],
+   "relevance": 5,
+   "hasAbstract": true,
+   "summary": {
+    "problem": "Ghost-cell immersed boundary methods need wall normals and image points, and need special treatment near thin, concave or highly curved bodies.",
+    "method": "Each ghost value is the average of 1D linear extrapolations from all suitable fluid nodes within 2.5 grid spacings. The weights depend only on geometry and are computed in advance, so the run-time step is a weighted sum with no branches.",
+    "result": "About second-order velocity convergence in the L1 and L2 norms. Sphere drag at Re 25–200 agrees with earlier studies within 2.4% at 32 cells per diameter and 0.4% at 64. Stanford Bunny force coefficients at Re 100 are within 1% of a body-fitted solution."
+   },
+   "concept": {
+    "title": "Ghost-cell extrapolation",
+    "explain": "Background. A ghost cell lies just inside the solid. You give it the value that makes a straight line, drawn from a fluid node through the wall, hit the correct wall velocity exactly at the wall.",
+    "math": "u_g=u_b-\\frac{d_g}{d_f}\\,(u_f-u_b)",
+    "example": "Wall at rest (\\( u_b=0 \\)), fluid node at \\( d_f=0.75h \\) with \\( u_f=0.6 \\) m/s, ghost at \\( d_g=0.25h \\): \\( u_g=-0.6/3=-0.2 \\) m/s. The line through both values is zero at the wall."
+   },
+   "why": "It gives a clean accuracy target for a sphere on a fixed grid: cells per diameter against drag error. Note that the weights are precomputed from geometry, so ask what they would cost for a moving solid, where geometry changes every step.",
+   "story": "To put a solid on a square grid, many codes walk along the wall normal from each ghost cell to find a matching point in the fluid. On a rabbit's ear, that point may land in the solid or in another wall. The authors drop the normals altogether: each ghost cell asks all its usable fluid neighbours and takes the average answer.",
+   "keyIdeas": [
+    "No wall normals, no image points and no geometry-specific handling are needed.",
+    "Weights are computed once, so the run-time work is a simple weighted sum.",
+    "The maximum error is second order for the sphere but converges more slowly for the Bunny, at a few nodes next to the wall."
+   ]
+  },
+  {
+   "title": "A space-time Cartesian cut-cell method for two-phase diffusion problems using a two-fluid approach",
+   "authors": "L. Libat, C. Selçuk, É. Chénier et al.",
+   "venue": "Journal of Computational Physics",
+   "date": "2026-12-05",
+   "url": "https://doi.org/10.1016/j.jcp.2026.115661",
+   "tags": [
+    "Cut cell",
+    "Interface capturing",
+    "Conservation"
+   ],
+   "relevance": 5,
+   "hasAbstract": true,
+   "summary": {
+    "problem": "Sharp-interface two-phase diffusion on a fixed grid must conserve exactly, even while the interface sweeps across cells and creates or destroys them.",
+    "method": "A cut-cell finite-volume method that solves each phase separately and couples them through interface unknowns. For prescribed moving interfaces, the balance is written over space-time volumes with swept apertures as weights.",
+    "result": "Super-linear convergence and sharp enforcement of interface conservation in steady and unsteady tests, including curved boundaries, general jump laws and strong property contrasts. The abstract gives no error values."
+   },
+   "concept": {
+    "title": "Conservation in a cell whose volume changes",
+    "explain": "Background. When a boundary moves, the volume of fluid in a cut cell changes during the step. The change must equal the volume swept by the boundary. If it does not, even a uniform field will drift.",
+    "math": "V^{n+1}\\phi^{n+1}-V^{n}\\phi^{n}=\\phi_\\Gamma\\,\\Delta V_{\\mathrm{swept}}+\\Delta t\\sum_f F_fA_f",
+    "example": "A uniform field \\( \\phi=2 \\), with cell volume growing from 0.5 to 0.7 and no diffusive flux. Correct: \\( (0.5\\times2+0.2\\times2)/0.7=2 \\). Leave out the swept term and you get \\( 1/0.7=1.43 \\), a 29% error from geometry alone."
+   },
+   "why": "Your second requirement is conservative transport across density jumps while a solid moves. The space-time balance is a clean way to handle cells that appear and disappear. The abstract covers diffusion only, not momentum.",
+   "story": "An interface slides across a fixed grid like a tide line over floor tiles. Some tiles change from dry to wet within one time step. If the code only looks before and after, some heat or mass goes missing. The authors treat each step as a block of space and time, so that everything the interface sweeps past is counted.",
+   "keyIdeas": [
+    "Each phase has its own field, coupled by interface conditions that allow general jumps.",
+    "Only simple geometric moments (volumes and apertures) are needed, not explicit cut-volume shapes.",
+    "Space-time volumes handle cell creation and destruction while keeping strict discrete conservation."
+   ]
+  },
+  {
+   "title": "A structure-preserving ALE–BGN–MDR method for Navier–Stokes free boundary problems with moving contact lines and gravity",
+   "authors": "H. Garcke, J. Hu, N. Lei",
+   "venue": "Computer Methods in Applied Mechanics and Engineering",
+   "date": "2026-11-15",
+   "url": "https://doi.org/10.1016/j.cma.2026.119572",
+   "tags": [
+    "Contact line",
+    "Spurious currents",
+    "ALE"
+   ],
+   "relevance": 4,
+   "hasAbstract": true,
+   "summary": {
+    "problem": "A direct discretization of gravity on a moving mesh may not match the change in potential energy, which leaves persistent false velocities near equilibrium.",
+    "method": "Gravity is rewritten as an integral over the moving boundary and evaluated exactly with Simpson's rule, inside an ALE finite element method with BGN free-surface treatment and MDR mesh extension.",
+    "result": "The method conserves volume exactly and, under suitable assumptions, satisfies an energy-dissipation law that includes gravity. Velocity goes to zero at long times. 2D and 3D tests confirm the theory; the abstract gives no error values."
+   },
+   "concept": {
+    "title": "Matching work and energy",
+    "explain": "Background. At rest, gravity and pressure must cancel exactly. If the work done by the discrete gravity force differs from the change in discrete potential energy, the difference appears as false kinetic energy. Simpson's rule is exact for polynomials up to degree three, which is why it can close such a balance.",
+    "math": "\\int_0^1 f\\,ds=\\tfrac16\\left[f(0)+4f(\\tfrac12)+f(1)\\right]\\quad\\text{for cubic } f",
+    "example": "Take \\( f=s^3 \\). Simpson gives \\( (0+4\\times0.125+1)/6=0.25 \\), which is exact. The trapezoidal rule gives 0.5, twice the true value."
+   },
+   "why": "Spurious currents are often blamed on surface tension alone. This shows gravity can make them too, so a sessile-drop test in your solver should be run with and without gravity.",
+   "story": "A drop sits on a table, perfectly still. In the simulation, tiny currents keep turning inside it and never die. Surface tension is the usual suspect, but the authors point at gravity: on a moving mesh, the work gravity does and the height energy the drop loses do not quite match. They rewrite gravity so the two agree.",
+   "keyIdeas": [
+    "A mismatch between discrete gravity work and potential energy drives lasting false velocities.",
+    "Writing gravity as a moving-boundary integral and using Simpson's rule removes the mismatch.",
+    "The scheme conserves volume exactly and keeps good mesh quality near the moving contact line."
+   ]
+  },
+  {
+   "title": "Numerical Investigation of Multistage Water-Entry Hydrodynamics of a Light Seaplane Float Under Regular Waves",
+   "authors": "Z. Li, Q. Ma, S. Ma et al.",
+   "venue": "Aerospace",
+   "date": "2026-11-02",
+   "url": "https://doi.org/10.3390/aerospace13111012",
+   "tags": [
+    "Water entry",
+    "FSI / rigid body"
+   ],
+   "relevance": 4,
+   "hasAbstract": true,
+   "summary": {
+    "problem": "A seaplane float landing on waves feels several slamming loads and pitching motions that depend on speed and wave shape.",
+    "method": "A 3D rigid-body model of a single float, free in surge, heave and pitch, within a dynamic fluid–body interaction framework.",
+    "result": "Raising the initial velocity from 4 to 10 m/s lowers the first-contact peak from about 36.2 to 23.3 kN but raises the later impact peak from 37.65 to 54.56 kN. Peak load varies non-monotonically with wave height (0.1–0.7 m)."
+   },
+   "concept": {
+    "title": "Added mass slows an entering body",
+    "explain": "Background, von Kármán's argument. As a body enters water it must set some water moving. If gravity is ignored during the short impact, total momentum is shared between the body and this added mass, so the body slows down.",
+    "math": "V=\\frac{V_0}{1+m_a/M},\\qquad m_a\\approx\\tfrac12\\rho\\pi c^2",
+    "example": "Per metre of length: body \\( M=100 \\) kg, wetted half-width \\( c=0.2 \\) m. Then \\( m_a=\\tfrac12\\times998\\times\\pi\\times0.04=62.7 \\) kg, so an entry speed of 4 m/s drops to 2.46 m/s."
+   },
+   "why": "It is a reminder to report every peak, not only the first. Your sphere-entry force history may also have a later event, such as cavity closure, that a single peak value hides.",
+   "story": "A light seaplane touches down on a wavy sea. It does not hit once; it hits, pitches, and hits again. Coming in faster softens the first touch but makes the later blow harder. The authors simulated the float as a free rigid body to see how speed and waves trade those hits against each other.",
+   "keyIdeas": [
+    "Higher initial velocity lowers the first peak load by about 36% and raises the later one by about 45%.",
+    "Wave height has a non-monotonic effect on the peak slamming load.",
+    "Wavelengths of 5–9 m widen the pressurized region and raise the overall load."
+   ]
+  },
+  {
+   "title": "Extending the hybrid fictitious domain-immersed boundary method for Reynolds-averaged turbulence modeling",
+   "authors": "L. Kubíčková, M. Isoz",
+   "venue": "Results in Engineering",
+   "date": "2026-11-18",
+   "url": "https://doi.org/10.1016/j.rineng.2026.114267",
+   "tags": [
+    "FSI / IBM",
+    "Fictitious domain",
+    "OpenFOAM"
+   ],
+   "relevance": 4,
+   "hasAbstract": true,
+   "summary": {
+    "problem": "Optimizing the shape of flow components with CFD is slowed by frequent remeshing.",
+    "method": "A hybrid fictitious domain–immersed boundary method adapted to RANS with wall functions, released as an open-source steady SIMPLE solver in OpenFOAM.",
+    "result": "It matches standard body-fitted CFD for most common two-equation RANS models over Reynolds numbers from 10 to 10^6, including a backward-facing step and the Ahmed body. It also runs coolant flow in a real die-casting core."
+   },
+   "concept": {
+    "title": "The law of the wall",
+    "explain": "Background. At high Reynolds number the layer next to a wall is too thin to resolve. Wall functions assume a known logarithmic velocity profile and place the first cell inside it. With an immersed boundary the wall cuts cells at random distances, so this is harder to apply.",
+    "math": "u^+=\\frac{1}{\\kappa}\\ln y^+ + B,\\qquad y^+=\\frac{y\\,u_\\tau}{\\nu}",
+    "example": "Water with \\( u_\\tau=0.05 \\) m/s and \\( y^+=30 \\): \\( y=0.6 \\) mm. With \\( \\kappa=0.41 \\), \\( B=5.0 \\): \\( u^+=13.3 \\), so the expected velocity there is 0.66 m/s."
+   },
+   "why": "It is fictitious-domain code in OpenFOAM that you can read. It is single-phase and steady, so use it for how the solid forcing and wall treatment are coded, not for moving interfaces.",
+   "story": "An optimizer wants to try hundreds of shapes, and every new shape normally needs a new mesh. Leaving the mesh alone and painting the solid onto it avoids that, but turbulent wall layers are far thinner than a cell. The authors teach the painted-on solid to use wall functions, and share the OpenFOAM solver.",
+   "keyIdeas": [
+    "The solid is represented on a fixed mesh, so shape changes need no remeshing.",
+    "Wall functions are made aware of the immersed boundary.",
+    "Results match body-fitted CFD for most common two-equation models from Re 10 to 10^6."
+   ]
+  },
+  {
+   "title": "Numerical evaluation of two lattice Boltzmann color gradient methods for modeling immiscible two-phase flow",
+   "authors": "A. Benkiran, L. Vanderbecken, M. S. Ali et al.",
+   "venue": "Computers & Fluids",
+   "date": "2026-11-18",
+   "url": "https://doi.org/10.1016/j.compfluid.2026.107346",
+   "tags": [
+    "Spurious currents",
+    "Density ratio",
+    "Contact angle"
+   ],
+   "relevance": 4,
+   "hasAbstract": true,
+   "summary": {
+    "problem": "Colour-gradient lattice Boltzmann methods struggle with two-phase flow at high density and viscosity contrast.",
+    "method": "Two versions, one with a momentum-based and one with a velocity-based equilibrium, compared on a stationary droplet, two-layer Poiseuille flow, Rayleigh–Taylor instability, static contact angle and droplet impact.",
+    "result": "Both behave similarly for the static contact angle, but the velocity-based model has significantly fewer spurious currents at density ratio 1000 and can simulate high-Weber-number impact. The momentum-based model is limited in dynamic cases."
+   },
+   "concept": {
+    "title": "Sound speed and density ratio in LBM",
+    "explain": "Background. In lattice Boltzmann methods, pressure comes from density through a sound speed. If two fluids with very different densities must have equal pressure at a flat interface, and each uses this simple law, their sound speeds must differ greatly.",
+    "math": "p=\\rho c_s^2\\ \\Rightarrow\\ \\frac{c_{s,\\mathrm{gas}}}{c_{s,\\mathrm{liq}}}=\\sqrt{\\frac{\\rho_{\\mathrm{liq}}}{\\rho_{\\mathrm{gas}}}}",
+    "example": "For a density ratio of 1000 the sound speeds differ by \\( \\sqrt{1000}=31.6 \\). In the abstract, the momentum-based model varies sound speed with phase density, while the velocity-based one keeps it uniform."
+   },
+   "why": "The five tests make a ready checklist for your own VOF solver. The result also echoes a lesson you know: a scheme can pass static tests and still fail once things move.",
+   "story": "Two recipes for the same kind of two-phase code share most of their steps and differ in one choice: whether the basic variable is momentum or velocity. On a resting drop they look alike. Throw the drop at a wall, with water a thousand times denser than the gas, and only one copes.",
+   "keyIdeas": [
+    "The key difference is the sound speed: it varies with phase density in one model and is uniform in the other.",
+    "Both models impose the contact angle by correcting the colour-gradient direction.",
+    "The velocity-based model gives fewer spurious currents and handles high-Weber-number impact."
+   ]
+  },
+  {
+   "title": "Numerical study of bubble transport in porous media under the influence of buoyancy and capillary forces for identifying transport regimes based on Eötvös number and contact angle",
+   "authors": "A. Mehdizadeh, S. K. Hannani, M. T. Manzari",
+   "venue": "Physics of Fluids",
+   "date": "2026-12-01",
+   "url": "https://doi.org/10.1063/5.0350279",
+   "tags": [
+    "VOF / PLIC",
+    "Contact angle",
+    "Bubbles"
+   ],
+   "relevance": 4,
+   "hasAbstract": true,
+   "summary": {
+    "problem": "When a bubble rises through a porous medium, the balance of buoyancy, capillarity and wettability decides how it moves.",
+    "method": "Volume-of-fluid simulations in a 2D random pore geometry (porosity 0.75, density ratio 997, viscosity ratio 14.95), with Eötvös number from 0.001 to 10 and contact angle from 10° to 170°.",
+    "result": "Four regimes: stationary bubble, capillary fingering, stable displacement and buoyancy-driven fingering. Rise starts at 0.01 < Eo < 0.02. Contact angle matters strongly at low Eo and less as Eo grows."
+   },
+   "concept": {
+    "title": "The Eötvös number",
+    "explain": "Background. The Eötvös (or Bond) number compares buoyancy with surface tension at a chosen length L. Small values mean surface tension and wetting control the shape; large values mean gravity wins. The length used matters, so check the paper's definition.",
+    "math": "\\mathrm{Eo}=\\frac{\\Delta\\rho\\,g\\,L^2}{\\sigma}",
+    "example": "Air in water: \\( L=0.1 \\) mm gives Eo = 0.0014, \\( L=1 \\) mm gives 0.14, and \\( L=2.7 \\) mm gives about 1. A 27-fold change in size is a 730-fold change in Eo."
+   },
+   "why": "It maps where the contact angle matters and where it stops mattering. You can make the same kind of map for sphere entry, with speed on one axis and wettability on the other.",
+   "story": "A bubble is trapped in a maze of grains. Buoyancy pushes it up; surface tension and wetting hold it in the throats. With a weak push it does not move at all. With a little more it creeps, and the wetting of the grains chooses its shape. With a strong push wetting hardly matters.",
+   "keyIdeas": [
+    "Four transport regimes appear across the Eo and contact-angle map.",
+    "At low Eo, a larger contact angle shifts the motion from capillary fingering to stable displacement.",
+    "Residual gas saturation, circularity and fractal dimension mark the regime boundaries."
+   ]
+  },
+  {
+   "title": "Dynamic Responses of a Propeller Blade during Water Entry Process at Varying Attitude Angles under Fluid-Structure Interaction",
+   "authors": "X. Han, Q. Zhang, F. Yu et al.",
+   "venue": "International Journal of Structural Stability and Dynamics",
+   "date": "2026-12-12",
+   "url": "https://doi.org/10.1142/s021945542850099x",
    "tags": [
     "Water entry",
     "FSI / partitioned"
    ],
    "relevance": 3,
-   "hasAbstract": false,
-   "summary": {
-    "problem": "Title only — abstract not available.",
-    "method": "From the title: two-way coupling between a CFD solver and a finite-element solid solver for several soft, slender cylinders entering water.",
-    "result": "Open the paper to see results."
-   },
-   "concept": {
-    "title": "Neo-Hookean strain energy",
-    "explain": "Background, not from this paper. Hyper-elastic solids store energy as a function of stretch; the neo-Hookean model is the simplest.",
-    "math": "W=\\frac{\\mu_s}{2}\\left(I_1-3\\right),\\qquad I_1=\\lambda_1^2+\\lambda_2^2+\\lambda_3^2",
-    "example": "Incompressible uniaxial stretch \\( \\lambda=1.2 \\): \\( I_1=1.44+2/1.2=3.107 \\); with \\( \\mu_s=1 \\) MPa, \\( W=53.3 \\) kJ/m³."
-   },
-   "why": "Deformable bodies in water entry extend your rigid-body scope; partitioned coupling and added mass are on your topic list."
-  },
-  {
-   "title": "A near-contact force closure for interacting fluid interfaces in volume-of-fluid simulations",
-   "authors": "B. Wei, Y. Zhao, Y. Cheng",
-   "venue": "Chemical Engineering Science",
-   "date": "2026-11-02",
-   "url": "https://doi.org/10.1016/j.ces.2026.125508",
-   "tags": [
-    "VOF / PLIC",
-    "Droplets"
-   ],
-   "relevance": 3,
-   "hasAbstract": false,
-   "summary": {
-    "problem": "Title only — abstract not available.",
-    "method": "From the title: a force model that acts when two interfaces come very close in VOF, presumably to control merging.",
-    "result": "Open the paper to see results."
-   },
-   "concept": {
-    "title": "Film drainage between approaching interfaces",
-    "explain": "Background, not from this paper. In VOF, two interfaces closer than about a cell merge numerically, even if the real film would still be draining. Thin-film (Reynolds) lubrication gives the real drainage speed.",
-    "math": "V=-\\frac{dh}{dt}=\\frac{2Fh^3}{3\\pi\\mu R^4}",
-    "example": "\\( F=1\\ \\mu \\)N, \\( h=1\\ \\mu \\)m, \\( R=100\\ \\mu \\)m, water: \\( V=2.1\\times10^{-6} \\) m/s — far slower than the numerical merging on a 10 µm grid."
-   },
-   "why": "The same under-resolved thin film problem appears in the air layer between a body and the free surface in your solver — your proposal's sub-cell gas-layer rule."
-  },
-  {
-   "title": "Attention-enhanced physics-informed deep learning for liquid-gas two-phase flow data assimilation",
-   "authors": "H. Yu, S. Zhu, H. Liu",
-   "venue": "Journal of Computational Physics",
-   "date": "2026-11-14",
-   "url": "https://doi.org/10.1016/j.jcp.2026.115586",
-   "tags": [
-    "ML for interfaces"
-   ],
-   "relevance": 3,
-   "hasAbstract": false,
-   "summary": {
-    "problem": "Title only — abstract not available.",
-    "method": "From the title: a physics-informed network with attention layers that fits liquid–gas flow fields to measurements.",
-    "result": "Open the paper to see results."
-   },
-   "concept": {
-    "title": "Data-assimilation loss in a PINN",
-    "explain": "Background, not from this paper. A PINN balances matching data against satisfying the governing equations through a weighted sum of losses.",
-    "math": "\\mathcal{L}=\\mathcal{L}_{\\mathrm{data}}+\\lambda\\,\\mathcal{L}_{\\mathrm{PDE}}",
-    "example": "With \\( \\mathcal{L}_{\\mathrm{data}}=0.02 \\), \\( \\mathcal{L}_{\\mathrm{PDE}}=0.5 \\), \\( \\lambda=0.1 \\): \\( \\mathcal{L}=0.07 \\); the PDE term dominates the gradient."
-   },
-   "why": "Relevant to your ML topic and PLIC-Net: attention may help a network focus on the interface band."
-  },
-  {
-   "authors": "P. Gómez, A. Esteban, C. Zanzi et al.",
-   "concept": {
-    "example": "For \\( \\theta=60^\\circ \\) and a contact point at \\( x=0.5 \\): \\( \\mathbf{n}=(0.866,0.5) \\), \\( d=0.433 \\), and the wall cell has \\( C=0.2165 \\). A Youngs normal with consistent ghosts gives 61.8°; with mirrored ghosts it gives 77.6°.",
-    "explain": "Each interface cell holds a straight line whose normal sets its direction and whose offset is fixed by the volume fraction. At a wall, the contact angle fixes the normal, so the ghost cells must be filled consistently with that angle.",
-    "math": "\\mathbf{n}\\cdot\\mathbf{x}=d,\\quad \\mathbf{n}_{\\text{wall}}=(\\sin\\theta,\\cos\\theta)",
-    "title": "PLIC line in a wall cell"
-   },
-   "date": "2026-11-01",
    "hasAbstract": true,
-   "keyIdeas": [
-    "PLIC orientation in contact-line cells is computed from the local volume-fraction field, extended with ghost cells next to the wall.",
-    "The ghost values account for the PLIC position and the interface curvature near the contact line.",
-    "It works for contact angles from near 0° to near 180° and gives formal second-order curvature (L2) in static, kinematic and 2D tests."
-   ],
-   "relevance": 5,
-   "story": "A drop sits on a wall in a VOF simulation. The one cell that holds the contact line has no neighbours below it, so its interface normal is guessed from half a stencil and wobbles. The authors fill in the missing neighbours with ghost volume fractions that respect the interface position and curvature, then reconstruct the PLIC line as if the stencil were complete.",
    "summary": {
-    "method": "CLAIR finds the PLIC orientation from the volume-fraction distribution, including ghost-cell values next to walls chosen to account for PLIC position and curvature in the contact-line region. It can be added to existing methods.",
-    "problem": "VOF interface reconstruction is inaccurate in cells that contain a contact line, which harms advection, curvature and wetting models.",
-    "result": "More accurate advection near contact lines; small drops and bubbles resolved on coarser grids; robust for angles approaching 0° and 180°; formal second-order L2 accuracy for curvature. 3D extension is future work."
+    "problem": "How a single propeller blade responds when it strikes water depends on the attitude angle at which it enters.",
+    "method": "Coupled Eulerian–Lagrangian simulations at attitude angles of 0°, 15°, 30° and 60° with a vertical velocity of 20 m/s, checked against experiments.",
+    "result": "The study tracks velocity, displacement, rotation, impact acceleration and blade stress. Trends are qualitative: the variation of vertical velocity is small at the final state for small angles. The abstract gives no response values."
    },
-   "tags": [
-    "VOF / PLIC",
-    "Contact line"
-   ],
-   "title": "CLAIR: A new PLIC-VOF interface reconstruction method for multiphase flows with contact lines",
-   "url": "https://doi.org/10.1016/j.jcp.2026.115628",
-   "venue": "Journal of Computational Physics",
-   "why": "This is the 'contact angle on a moving solid' requirement in your proposal, at the cell level. A ghost-fill of this kind is a natural thing to test next to the fictitious-domain body in your solver and in PLIC-Net's wall cells."
+   "concept": {
+    "title": "Normal velocity sets the blow",
+    "explain": "Background, a rough estimate. When a flat plate hits water, the pressure scale depends on the velocity component normal to its face. Tilting the plate reduces that component. Real slamming peaks also depend strongly on the small angle between plate and water.",
+    "math": "p\\sim\\tfrac12\\rho\\,(U\\cos\\alpha)^2",
+    "example": "At 20 m/s, \\( \\tfrac12\\rho U^2=200 \\) kPa. Tilts of 15°, 30° and 60° scale it by 0.93, 0.75 and 0.25. Here α is the plate tilt from horizontal, which may differ from the paper's attitude angle."
+   },
+   "why": "It is an alternative to your fixed-grid approach: the solid keeps its own mesh and moves through an Eulerian fluid. It suits a short comparison line in your review of FSI grid methods.",
+   "story": "A propeller blade drops into water at 20 metres per second. Flat, edge-on or in between, each attitude gives a different blow, twist and stress. The authors let a deforming blade move through a fluid grid and compared the results with experiments.",
+   "keyIdeas": [
+    "A coupled Eulerian–Lagrangian method links the solid blade to the water.",
+    "Four attitude angles are compared at one entry velocity.",
+    "Both rigid motion and surface stress on the blade are tracked."
+   ]
   },
   {
-   "authors": "M. Sharma, S. M. M. Hasan, M. Raessi",
-   "concept": {
-    "example": "A gas cell (\\( \\rho=1 \\)) at rest receives 1% of its volume as liquid (\\( \\rho=1000 \\), \\( u=1 \\) m/s). The new density is \\( 0.99+10=10.99 \\). Consistent: momentum \\( 10 \\), so \\( u=0.91 \\) m/s. Inconsistent (momentum flux uses gas density): momentum \\( 0.01 \\), so \\( u=0.0009 \\) m/s.",
-    "explain": "Momentum is density times velocity. If the density carried by the momentum flux differs from the density carried by the VOF mass flux, the velocity recovered in a cell is wrong by a large factor near the interface.",
-    "math": "\\partial_t(\\rho\\mathbf{u})+\\nabla\\cdot(\\rho\\mathbf{u}\\otimes\\mathbf{u}) = -\\nabla p + \\dots,\\quad \\rho\\ \\text{from the same flux as } C",
-    "title": "Consistent mass and momentum transport"
-   },
-   "date": "2026-11-15",
-   "hasAbstract": true,
-   "keyIdeas": [
-    "Six VOF-based mass–momentum transport schemes are compared: three in Basilisk, two in OpenFOAM development lines and one in-house.",
-    "The tests are a translating high-density drop and a water column collapsing in air.",
-    "Without tight coupling of mass and momentum transport, purely convective high-density-ratio flows show non-physical deformation that persists with mesh refinement; diffusion or other linear forces can hide it."
-   ],
-   "relevance": 5,
-   "story": "A very dense drop glides through air in a computer, and nothing should happen to its shape. Yet in many solvers the drop deforms, because mass and momentum are moved across the interface by slightly different rules. The authors put six mass–momentum transport schemes from Basilisk, two OpenFOAM lines and an in-house code through the same two tests to see which ones stay honest.",
-   "summary": {
-    "method": "Comparison of six mass–momentum transport schemes in three solver families (Basilisk, OpenFOAM, in-house), all VOF-based, on drop translation and water-column collapse.",
-    "problem": "High liquid-to-gas density ratios make the convective term hard to treat consistently at the interface.",
-    "result": "Schemes without tight mass–momentum coupling produce non-physical interface deformation at large density contrast, which does not go away with refinement; diffusion or other linear forces can mask the error."
-   },
-   "tags": [
-    "VOF / PLIC",
-    "Density ratio"
-   ],
-   "title": "An Assessment of Convection Schemes in Volume-of-Fluid-Based Solvers for High-Density-Ratio Flows",
-   "url": "https://doi.org/10.3390/fluids11110291",
-   "venue": "Fluids",
-   "why": "This is your own paper, now out. It is the published backing for the 'conservative transport across density jumps' requirement in your proposal, and a ready citation for the review and for job talks."
-  },
-  {
-   "authors": "K. Suresh",
-   "concept": {
-    "example": "For the 1D Dirichlet Laplacian: \\( N=10 \\) gives \\( \\kappa=48.4 \\), \\( N=100 \\) gives 4134, \\( N=1000 \\) gives about 406,000. Ten times finer means about a hundred times worse.",
-    "explain": "The condition number is the ratio of the largest to the smallest eigenvalue. For the discrete Laplacian it grows like \\( N^2 \\), and quantum solvers such as HHL or QSVT have a cost that grows with it.",
-    "math": "\\kappa(A)=\\frac{\\lambda_{\\max}}{\\lambda_{\\min}}=\\frac{\\sin^2\\!\\big(\\tfrac{N\\pi}{2(N+1)}\\big)}{\\sin^2\\!\\big(\\tfrac{\\pi}{2(N+1)}\\big)}\\sim\\mathcal{O}(N^2)",
-    "title": "Condition number of the Poisson matrix"
-   },
-   "date": "2026-10-30",
-   "hasAbstract": true,
-   "keyIdeas": [
-    "For a periodic two-phase Poisson problem, the stiffness-matrix condition number grows quadratically with elements per side, which limits quantum linear solvers.",
-    "The closed-form inverse square root of the preconditioner is absorbed into the factors, giving an operator V·D·Vᵀ with ‖V‖ ≤ 1 and subnormalization one.",
-    "Tests on three periodic cells with up to 10⁶ unknowns show a mesh-independent condition number; a Qiskit circuit for 4×4 and 8×8 meshes matches the polynomial within tolerance."
-   ],
-   "relevance": 5,
-   "story": "Quantum linear solvers promise speed, but their cost grows with the condition number, and a Poisson matrix's condition number grows as the square of the mesh resolution. Classically, a preconditioner fixes this, but on a quantum computer the preconditioner becomes an extra factor that brings the growth straight back. The author folds the preconditioner into the operator itself, so the encoded matrix stays well behaved at any mesh size.",
-   "summary": {
-    "method": "The preconditioner's inverse square root is absorbed into a factored operator (norm-preserving gradient V, diagonal of scaled conductivities, Vᵀ), so the block encoding has subnormalization one.",
-    "problem": "Quantum linear-system algorithms for discretized two-phase Poisson problems are limited by a condition number that grows with mesh size, and classical preconditioning does not carry over directly.",
-    "result": "The condition number is mesh-independent on three periodic cells up to 10⁶ unknowns, energy-norm error stays below the polynomial tolerance, and a Qiskit state-vector simulation on 4×4 and 8×8 meshes agrees with the polynomial."
-   },
-   "tags": [
-    "Quantum",
-    "Poisson solver"
-   ],
-   "title": "Mesh-Independent Preconditioning of Quantum Linear Solvers for the Periodic Two-Phase Poisson Problem",
-   "url": "https://doi.org/10.48550/arxiv.2610.41690",
-   "venue": "arXiv (preprint)",
-   "why": "This directly matches your Poisson condition-number note and the quantum pressure-solver study: it is a two-phase (contrast) Poisson problem, and it claims mesh-independence after encoding. Check how its bound depends on the density/conductivity contrast, since your ratio is 1000."
-  },
-  {
-   "authors": "Y. Li, Y. Lee, K. Hayashi et al.",
-   "concept": {
-    "example": "Water (\\( \\gamma=0.072 \\) N/m), contact width \\( w=2 \\) mm, \\( \\theta_a=110^\\circ \\), \\( \\theta_r=90^\\circ \\): \\( F=0.072\\times0.002\\times0.342=4.9\\times10^{-5} \\) N.",
-    "explain": "Background, not from this paper. A drop sticks until the difference between advancing and receding angles produces enough capillary force to unpin it. Hysteresis is therefore a friction law for the contact line.",
-    "math": "F_{\\text{pin}} \\approx \\gamma\\, w\\,(\\cos\\theta_r-\\cos\\theta_a)",
-    "title": "Pinning force from contact-angle hysteresis"
-   },
-   "date": "2026-11-09",
-   "hasAbstract": true,
-   "keyIdeas": [
-    "Contact-line friction depends on both sliding velocity and contact history, not just velocity.",
-    "On solid-like monolayers, static friction grows with time and friction weakens with velocity; liquid-like surfaces suppress both effects.",
-    "An aging model, with contact-line segments thermally fluctuating into defects, captures the low-velocity friction onset; logarithmic strengthening is seen across many systems."
-   ],
-   "relevance": 4,
-   "story": "A drop that has sat still on a surface is harder to start moving than one that is already sliding, and faster sliding can even mean less friction. A model where friction depends only on speed cannot explain this. Using tunable alkylsilane monolayers and ionic liquids, the authors show that the contact line 'ages': it settles into nanoscale defects over time and becomes more strongly pinned.",
-   "summary": {
-    "method": "Experiments on alkylsilane monolayers with tunable chain density and length, using low-volatility ionic liquids, at several temperatures; an aging-based constitutive model.",
-    "problem": "Velocity-only friction laws cannot explain why static droplet friction can exceed dynamic friction or why friction can weaken with speed.",
-    "result": "History-dependent strengthening appears on solid-like monolayers and is suppressed on liquid-like ones. The aging model quantitatively captures the low-velocity onset, and similar logarithmic strengthening appears across diverse liquid–substrate pairs."
-   },
-   "tags": [
-    "Contact line",
-    "Hysteresis"
-   ],
-   "title": "History-dependent droplet friction driven by contact-line aging",
-   "url": "https://doi.org/10.1073/pnas.2619504123",
-   "venue": "PNAS",
-   "why": "Your contact-angle models on moving solids usually treat hysteresis as a fixed window. This paper says the window depends on how long the line has been still, which matters for the moment a sphere first touches water and for pinned three-phase lines."
-  },
-  {
-   "authors": "M. Jones, A. G. Malan, M. Y. Oomar et al.",
-   "concept": {
-    "example": "Circle of radius 1, \\( h=\\sqrt{1-x^2} \\), \\( \\Delta x=0.1 \\): \\( h(\\pm0.1)=0.99499 \\), so \\( h''\\approx(2\\times0.99499-2)/0.01=-1.0025 \\) and \\( \\kappa\\approx1.0025 \\) (exact 1, error 0.25%).",
-    "explain": "Background, not from this paper. If the interface is written as a height \\( h(x) \\), curvature follows from its first and second derivatives, which can be estimated by finite differences of column heights.",
-    "math": "\\kappa = \\frac{-h''}{(1+h'^2)^{3/2}},\\qquad \\Delta p = \\sigma\\kappa",
-    "title": "Curvature from a height function"
-   },
-   "date": "2026-11-30",
-   "hasAbstract": true,
-   "keyIdeas": [
-    "The Ilangakoon et al. (2020) PLIC method is extended to 2D curvilinear and unstructured triangular meshes.",
-    "Columns start from interface-crossing cells according to curvature, so no overlapping columns are needed; normals are refined iteratively.",
-    "Curvature from a least-squares polynomial over PLIC facets is formally second-order (L2); with balanced-force CSF it gives accurate Laplace jumps at density ratio 1000, and it is applied to a rising bubble."
-   ],
-   "relevance": 4,
-   "story": "Height functions give excellent curvature on square grids, because columns of cells line up neatly with the interface. On triangles they do not line up, and earlier methods needed awkward overlapping columns. The authors start each column from cells the interface crosses, so columns no longer overlap, and fit curvature from PLIC facets while keeping volume conserved.",
-   "summary": {
-    "method": "Height-function columns started from interface cells according to curvature, inside a volume-conservative PLIC scheme; iterative normal refinement; least-squares polynomial fit over PLIC facets for curvature; balanced-force CSF.",
-    "problem": "Height-function curvature, accurate on Cartesian grids, is hard to use on unstructured meshes without overlapping columns.",
-    "result": "Formal second-order L2 curvature on curvilinear and triangular meshes; accurate Laplace pressure jumps at liquid–gas density ratio 1000; demonstrated on a rising-bubble benchmark."
-   },
-   "tags": [
-    "VOF / PLIC",
-    "Curvature"
-   ],
-   "title": "A volume-of-fluid (VOF) height-function based PLIC scheme for surface tension modelling on 2D unstructured meshes",
-   "url": "https://doi.org/10.1016/j.compfluid.2026.107362",
+   "title": "Numerical benchmarking of the sloshing regimes found in a horizontal cylindrical tank under lateral excitation",
+   "authors": "P. K. Kirar, G. Ruffini, I. Sánchez-Ojeda et al.",
    "venue": "Computers & Fluids",
-   "why": "Curvature accuracy feeds spurious currents, which your topic list ranks second. The non-overlapping column trick is worth comparing with how PLIC-Net estimates curvature near the air film."
-  },
-  {
-   "authors": "F. Capuano",
-   "concept": {
-    "example": "A point at \\( X=0.3 \\) between nodes 0 and 1 (\\( h=1 \\)), hat weights 0.7 and 0.3, with \\( u_0=1, u_1=2 \\): \\( U=1.3 \\). With \\( F=1 \\), the body power is 1.3. Spreading with the same weights gives \\( 0.7\\times1+0.3\\times2=1.3 \\). Spreading all to the nearest node 0 gives 1.0, so 0.3 of power goes missing.",
-    "explain": "Background, not from this paper. The body reads fluid velocity by interpolation and pushes back by spreading a force. If the two use the same weights (adjoint operators), the power the body gives equals the power the fluid receives.",
-    "math": "\\mathcal{S} = \\mathcal{I}^{T}\\ (\\text{up to cell volume}),\\qquad \\langle \\mathcal{S}F, u\\rangle = \\langle F, \\mathcal{I}u\\rangle",
-    "title": "Interpolation and spreading as adjoints"
-   },
-   "date": "2026-11-03",
-   "hasAbstract": true,
-   "keyIdeas": [
-    "Lagrangian and Eulerian direct-forcing IBMs are read as approximate block-LU factorizations of the monolithic system.",
-    "Two errors appear: a reciprocity error (interpolation and spreading are not exact adjoints) and a splitting error (the pressure predictor in projection time-stepping).",
-    "An oscillating-balloon benchmark exposes mismatches between boundary motion and mass balance."
-   ],
-   "relevance": 4,
-   "story": "Direct-forcing immersed boundary methods are popular because they are simple, but they leak small errors at the body surface that are hard to trace. The author writes the method as an approximate block-LU factorization of the full coupled system. That view exposes exactly two error sources, and a simple oscillating balloon test shows them clearly.",
-   "summary": {
-    "method": "A semi-discrete framework treating classical IBM algorithms as approximate block-LU factorizations of the monolithic system; numerical experiments and an oscillating-balloon benchmark.",
-    "problem": "Direct-forcing IBMs show no-slip and mass-balance inaccuracies whose origin is unclear.",
-    "result": "Identifies reciprocity and splitting errors, whose relative weight depends on kernel, time step and configuration; experiments confirm the analysis and point to better pressure predictors and interpolation–spreading operators."
-   },
+   "date": "2026-11-22",
+   "url": "https://doi.org/10.1016/j.compfluid.2026.107351",
    "tags": [
-    "FSI / IBM"
-   ],
-   "title": "On Reciprocity and Splitting Errors in Direct-Forcing Immersed Boundary Methods",
-   "url": "https://doi.org/10.1007/s10494-026-00802-7",
-   "venue": "Flow, Turbulence and Combustion",
-   "why": "Your fictitious-domain solid moves without remeshing and uses a projection method, so both error sources may apply. The balloon test is a cheap diagnostic to run before water-entry cases."
-  },
-  {
-   "authors": "S. Jin, Y. He, D. Wang et al.",
-   "concept": {
-    "example": "For \\( f=\\sin(\\pi x)+\\sin(5\\pi x) \\): \\( u=0.1013\\sin(\\pi x)+0.00405\\sin(5\\pi x) \\). Equal forcing, but the \\( k=5 \\) mode is 25 times smaller.",
-    "explain": "Background, not from this paper. In the sine basis the Poisson operator is diagonal, with eigenvalues growing like \\( k^2 \\). Dividing by \\( k^2 \\) shrinks high modes strongly.",
-    "math": "-u''=f,\\quad u=\\sum_k \\frac{f_k}{(k\\pi)^2}\\sin(k\\pi x)",
-    "title": "Why Poisson solutions are low-frequency"
-   },
-   "date": "2026-12-08",
-   "hasAbstract": true,
-   "keyIdeas": [
-    "The ansatz is built in the sine eigenbasis and concentrates resources on dominant low-frequency modes, with access to higher-frequency corrections.",
-    "Two QFT-based transforms map to physical space (deterministic and postselected); truncating the QFT cuts gates, with a bounded error.",
-    "The Poisson energy comes from computational-basis measurements; versus physical-space ansatzes it reaches high fidelity in fewer iterations at similar two-qubit gate counts."
-   ],
-   "relevance": 4,
-   "story": "Most of a smooth Poisson solution lives in a few long, gentle waves; the short wiggles are tiny. The authors build a variational quantum solver that works directly in the sine basis and spends its circuit on those low-frequency modes. Quantum Fourier transforms then turn the result back into physical space.",
-   "summary": {
-    "method": "A frequency-domain variational ansatz in the sine eigenbasis; QFT-based transforms (deterministic and postselected, with truncation); expectation values from computational-basis measurement.",
-    "problem": "Variational quantum solvers for the Poisson equation waste resources on high-frequency content that the solution barely contains.",
-    "result": "Higher fidelity in fewer iterations at comparable two-qubit gate counts, and higher final fidelity at comparable parameter counts, than representative physical-space ansatzes."
-   },
-   "tags": [
-    "Quantum",
-    "Poisson solver"
-   ],
-   "title": "Low-frequency spectral variational quantum solver for Poisson equations",
-   "url": "https://doi.org/10.1103/58cr-jr4m",
-   "venue": "Physical Review A",
-   "why": "A VQLS-family option for your quantum pressure-solver study. Note it assumes a constant-coefficient operator; your variable-density Poisson is not diagonal in sines, which is exactly the gap worth stating."
-  },
-  {
-   "authors": "Y. S. Ju, Y.-C. Liu",
-   "concept": {
-    "example": "Water drop, \\( R=1 \\) mm: \\( Oh=10^{-3}/\\sqrt{1000\\times0.072\\times10^{-3}}=0.0037 \\). A 2.5% error would be \\( \\pm0.0001 \\).",
-    "explain": "Background, not from this paper. The Ohnesorge number compares viscous forces to inertia and surface tension together. A small Oh means capillary waves and inertia dominate coalescence.",
-    "math": "Oh=\\frac{\\mu}{\\sqrt{\\rho\\,\\sigma\\,R}}",
-    "title": "Ohnesorge number"
-   },
-   "date": "2026-11-25",
-   "hasAbstract": true,
-   "keyIdeas": [
-    "A Chebyshev–Fourier spectral trunk is combined with a level-set reconstruction that separates learned geometry from the known equilibrium profile.",
-    "A residual initial-condition formulation supplies a signed-distance function for any parameter set, which stabilizes training across steep interfaces.",
-    "Phase-field error drops threefold and volume error fourfold against a pointwise baseline; Oh is recovered within 2.5%; more than 10⁴ times faster than the reference solver."
+    "VOF / PLIC",
+    "Validation",
+    "Free surface"
    ],
    "relevance": 3,
-   "story": "Two drops touch and merge, and a phase-field solver needs a very fine grid to follow the thin interface, so sweeping parameters is slow. A neural operator could replace the solver, but sharp interfaces and changing initial shapes usually break them. The authors build structure into the network, learning geometry on top of a known equilibrium profile and supplying a signed-distance start for every case.",
+   "hasAbstract": true,
    "summary": {
-    "method": "A variational spectral neural operator (VSNO) with a factored Chebyshev–Fourier trunk, level-set reconstruction, and a residual initial-condition formulation; applied to axisymmetric two-drop coalescence under unsteady Stokes.",
-    "problem": "Parametric Cahn–Hilliard simulations of coalescence are costly, and neural operators struggle with sharp interfaces and parameter-dependent initial conditions.",
-    "result": "Threefold lower phase-field error and fourfold lower volume disagreement than a comparable pointwise baseline; uncertainty estimates; Ohnesorge number recovered within 2.5% from partial snapshots; more than four orders of magnitude faster."
+    "problem": "Sloshing in horizontal cylindrical tanks matters for liquid-hydrogen transport and storage, and solvers need testing against experiment.",
+    "method": "Four finite-volume VOF and SPH formulations compared with experiments in a partly filled water tank, over frequencies that include the first two natural modes.",
+    "result": "Agreement is good away from the natural frequencies. Near the second mode, sloshing is violent and the codes spread apart. Free-surface height shows a larger spread than centre-of-mass motion."
    },
+   "concept": {
+    "title": "Sloshing resonance",
+    "explain": "Background. Liquid in a tank has natural frequencies, like a pendulum. Shaking near one of them makes the surface motion grow until it breaks. The formula here is for a rectangular tank; a horizontal cylinder needs a different calculation.",
+    "math": "f_n=\\frac{1}{2\\pi}\\sqrt{\\frac{n\\pi g}{L}\\tanh\\frac{n\\pi h}{L}}",
+    "example": "Tank length 1 m and depth 0.5 m: \\( f_1=\\frac{1}{2\\pi}\\sqrt{9.81\\pi\\tanh(0.5\\pi)}=0.85 \\) Hz. Shaking near 0.85 Hz is the hard case to simulate."
+   },
+   "why": "It shows which quantities are fair to validate against. In your sphere-entry validation, expect integral quantities such as force or sphere position to agree sooner than splash height.",
+   "story": "Half-fill a round tank, lay it on its side and shake it. At most speeds the water sways politely and every code gets it right. Near a natural frequency it crashes and breaks, and the codes begin to disagree. Several institutions ran the same tests to see exactly where.",
+   "keyIdeas": [
+    "Four VOF and SPH formulations are judged against one experiment.",
+    "The hardest cases are near the second natural frequency.",
+    "Simulated surfaces stay more intact than real ones during impact and splashing."
+   ]
+  },
+  {
+   "title": "Transient Multiphase Flow Nested-Closure Extended Physics-Informed Neural Network (TM-NC-XPINN): Boundary-Supervised Reconstruction of Gas–Liquid Pipe Flow",
+   "authors": "J. Chen, Z. Xu, J. Li et al.",
+   "venue": "Processes",
+   "date": "2026-11-15",
+   "url": "https://doi.org/10.3390/pr14223673",
    "tags": [
-    "ML for interfaces",
-    "Droplets"
+    "ML for CFD",
+    "PINN",
+    "Two-phase pipe flow"
    ],
-   "title": "Variational spectral neural operator for axisymmetric droplet coalescence",
-   "url": "https://doi.org/10.1103/2655-blyt",
-   "venue": "Physical Review Fluids",
-   "why": "The 'learn geometry on top of a known profile' idea is a useful design pattern for PLIC-Net, and the volume error metric is one you can borrow."
+   "relevance": 3,
+   "hasAbstract": true,
+   "summary": {
+    "problem": "Reconstructing transient gas–liquid flow inside a pipe from only initial and boundary data.",
+    "method": "A physics-informed network with phase-mass and mixture-momentum equations, a drift-flux closure with bounded trainable corrections, time-domain decomposition and a liquid mass constraint.",
+    "result": "For the baseline slug-flow case, relative RMSE is 0.64% for pressure, 3.52% for liquid velocity, 0.83% for gas void fraction and 1.41% for gas velocity."
+   },
+   "concept": {
+    "title": "The drift-flux closure",
+    "explain": "Background. Averaged pipe models do not see individual bubbles, so they need a rule for how much faster gas moves than the mixture. Drift flux supplies it with two numbers: a profile factor \\( C_0 \\) and a drift velocity \\( V_{gj} \\).",
+    "math": "\\alpha_g=\\frac{j_g}{C_0\\,(j_g+j_l)+V_{gj}}",
+    "example": "With \\( j_g=1 \\), \\( j_l=2 \\) m/s, \\( C_0=1.2 \\) and \\( V_{gj}=0.1 \\) m/s: \\( \\alpha_g=1/3.7=0.27 \\). With no slip it would be \\( 1/3=0.33 \\). Faster gas fills less of the pipe."
+   },
+   "why": "The bounded trainable correction is the useful idea for PLIC-Net: keep a trusted formula and let the network adjust it only within limits. The model is cross-section averaged, so it does not resolve an interface.",
+   "story": "You can measure what enters a long pipe and the pressure where it leaves, but not the slugs of gas travelling in between. The authors ask a neural network to fill in the middle, holding it to the mass and momentum equations. The true interior data are hidden until the end and used only to mark the result.",
+   "keyIdeas": [
+    "Training uses only the initial profile, inlet flow histories and outlet pressure.",
+    "Interior reference data are kept out of both training and model selection.",
+    "Slug, bubbly and stratified-related cases are each trained separately."
+   ]
+  },
+  {
+   "title": "Effect of contact angle hysteresis on intrusion–extrusion in nanofluidic energy absorption systems",
+   "authors": "W. Wang, S. Wang",
+   "venue": "Physics of Fluids",
+   "date": "2026-12-01",
+   "url": "https://doi.org/10.1063/5.0360991",
+   "tags": [
+    "Hysteresis",
+    "Contact angle"
+   ],
+   "relevance": 3,
+   "hasAbstract": true,
+   "summary": {
+    "problem": "How the gap between advancing and receding angles changes the pressure–volume cycle when liquid is pushed into water-repellent nanochannels and comes back out.",
+    "method": "A model with Young–Laplace pressure thresholds, separate advancing and receding branches, inertial–viscous motion and finite pore capacity.",
+    "result": "Hysteresis sets a non-zero work loss even for very slow cycles. Viscous losses add a maximum at an intermediate frequency; a larger angle gap moves that maximum to lower frequency and broadens the bandwidth. The abstract gives no values."
+   },
+   "concept": {
+    "title": "Work lost to hysteresis",
+    "explain": "Background. Liquid advances at a larger angle than it recedes. Pushing it over a patch of wall and pulling it back therefore costs net work, even if you go infinitely slowly. The loss per unit area depends only on surface tension and the two angles.",
+    "math": "\\frac{W}{A}=\\sigma\\,(\\cos\\theta_r-\\cos\\theta_a)",
+    "example": "Water with \\( \\theta_a=120^\\circ \\) and \\( \\theta_r=100^\\circ \\): \\( W/A=0.072\\,(-0.174+0.5)=23.5 \\) mJ/m². If the two angles are equal, the loss is zero."
+   },
+   "why": "It separates two losses that are easy to mix up in a contact-line model: hysteresis, which remains at zero speed, and viscous loss, which does not. Your contact-angle rule on a moving solid needs to keep them apart.",
+   "story": "Push water into pores that hate water and you store energy, like squeezing a spring. Let go and the water comes out, but you never get all the energy back. Part of the loss is there however slowly you go, because water enters and leaves at different angles. The authors separate that part from ordinary viscous loss.",
+   "keyIdeas": [
+    "Hysteresis gives a non-zero work baseline even in the quasistatic limit.",
+    "Finite-rate motion adds viscous loss, with a maximum at an intermediate frequency.",
+    "A larger advancing–receding gap shifts that maximum to lower frequency and widens the band."
+   ]
+  },
+  {
+   "title": "A semi-resolved VOF-DEM coupling framework with static neighbor-list acceleration for cavitation bubble-granular material interactions",
+   "authors": "B. Wang, H. Chen, S.-M. Li et al.",
+   "venue": "Journal of Computational Physics",
+   "date": "2026-11-18",
+   "url": "https://doi.org/10.1016/j.jcp.2026.115594",
+   "tags": [
+    "VOF / PLIC",
+    "FSI / rigid body",
+    "Bubbles"
+   ],
+   "relevance": 4,
+   "hasAbstract": false,
+   "summary": {
+    "problem": "Title only — abstract not available.",
+    "method": "From the title: a semi-resolved coupling of volume-of-fluid with the discrete element method, sped up by a static neighbour list, for cavitation bubbles interacting with grains.",
+    "result": "Open the paper to see results."
+   },
+   "concept": {
+    "title": "Porosity in a cell",
+    "explain": "This is background, not from this paper. When solid grains are too small for the grid to resolve, codes store the fraction of each cell that is fluid, called the porosity. The fluid equations are weighted by it and a drag law passes force between fluid and grains. Semi-resolved methods target the awkward case where grain and cell sizes are similar.",
+    "math": "\\varepsilon=1-\\frac{\\sum_i V_{p,i}}{V_{\\mathrm{cell}}}",
+    "example": "One grain of diameter 1 mm in a 2 mm cubic cell: \\( V_p=0.524 \\) mm³ and \\( V_{\\mathrm{cell}}=8 \\) mm³, so \\( \\varepsilon=0.935 \\). In a 1 mm cell the same centred grain gives 0.476, so the answer depends strongly on the grid."
+   },
+   "why": "Many rigid solids moving in a two-phase VOF flow is close to your setting. Check how it treats grains of about one cell, which is the same difficulty as your sub-cell gas layers."
   }
  ]
 }
